@@ -2178,7 +2178,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.82';
+  const WERSJA = '1.83';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2192,7 +2192,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.82', d: '28.11.2026', p: [
+    { v: '1.83', d: '30.11.2026', p: [
       '🏫 Nowa szkoła może założyć konto bez kodu aktywacyjnego – wysyła zgłoszenie, a po aktywacji od razu wchodzi do programu.'] },
     { v: '1.81', d: '27.11.2026', p: [
       '✏️ Instruktorzy mogą zmieniać swoje jazdy w grafiku (Ustawienia → „Instruktorzy zmieniają grafik”). Przy każdym instruktorze biuro wybiera: zmiany zatwierdza biuro albo zmienia sam.'] },
@@ -4929,8 +4929,10 @@
     ladujDzien();
   };
 
+  let ladujNr = 0;   // numer ostatniego wczytywania – starsze, spóźnione odpowiedzi są pomijane
   async function ladujDzien(cicho) {
     if (!profil) return;
+    const nr = ++ladujNr;
     pokazNaglowek();
     ladujNotatki();
     if (!gInstr) {
@@ -4944,6 +4946,7 @@
     if (trybKolumn()) {
       try {
         const d = await daneDnia(gDzien, null);
+        if (nr !== ladujNr) return;
         gWszJazdy = d.jazdy; gWszWolne = d.wolne; gPostep = d.post;
         gJazdy = d.jazdy.filter(j => j.instruktor_id === gInstr);
         gWolne = d.wolne.filter(w => w.instruktor_id === gInstr);
@@ -4964,12 +4967,15 @@
     gWolne = w.error ? [] : wolneOk(w.data);
     const ids = [...new Set(data.map(j => j.kursant_id).filter(Boolean))];
     if (ids.some(id => !gKursanci.has(id))) await ladujKursantowDoGrafiku();
-    gPostep = new Map();
+    const post = new Map();
     if (ids.length) {
       const r = await sb.rpc('jazdy_kursantow', { p_ids: ids });
-      if (!r.error) r.data.forEach(x => { if (!gPostep.has(x.kursant_id)) gPostep.set(x.kursant_id, []); gPostep.get(x.kursant_id).push(x); });
+      if (!r.error) r.data.forEach(x => { if (!post.has(x.kursant_id)) post.set(x.kursant_id, []); post.get(x.kursant_id).push(x); });
     }
+    if (nr !== ladujNr) return;
+    gJazdy = data; gPostep = post;
     await ladujWysylki();
+    if (nr !== ladujNr) return;
     rysujDzien();
     ladujWstepne(); ladujZgloszenia(); ladujRezerwacje(); ladujListeRez(); ladujPojBaner(); ladujZmianyGrafiku();
   }
