@@ -171,6 +171,8 @@
   .jazda .godz{font-weight:700;white-space:nowrap;min-width:92px;font-variant-numeric:tabular-nums;align-self:flex-start}
   .jazda .kto{flex:1;min-width:0}
   .jazda .kto span{font-size:13px;color:var(--m)}
+  .jazda .uw-j{margin:5px 0 2px;padding:5px 9px;border-radius:8px;background:#fef9c3;border:1px solid #fde047;color:#713f12;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  html[data-motyw="ciemny"] .jazda .uw-j{background:#3a2e0a;border-color:#6b5412;color:#fde68a}
   .jazda{flex-wrap:wrap}
   .jazda .tele{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;padding-left:102px}
   @media(max-width:420px){.jazda .tele{padding-left:0}}
@@ -739,6 +741,8 @@
   html[data-motyw="ciemny"] .jazda.inne{border-left-color:#8a96a3;background:#202225}
   html[data-motyw="ciemny"] .jazda.edyt:hover{border-color:var(--gy)}
   html[data-motyw="ciemny"] .jazda .kto span{color:var(--m)}
+  html[data-motyw="ciemny"] .jazda .uw-j{background:#55501a;border:1px solid #a79539;color:#f2cfb0}
+  html[data-motyw="ciemny"][data-motyw="ciemny"] .jazda .uw-j{background:#3a2e0a;border-color:#6b5412;color:#fde68a}
   html[data-motyw="ciemny"] .jazda .tele a{color:var(--gl)}
   html[data-motyw="ciemny"] .wolne{border:1px dashed var(--wr);background:var(--wb);color:var(--wt)}
   html[data-motyw="ciemny"] .wolne.edyt:hover{background:var(--wh)}
@@ -2178,7 +2182,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.83';
+  const WERSJA = '1.84';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2192,6 +2196,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
+    { v: '1.84', d: '02.12.2026', p: [
+      '📝 Uwagi do jazdy wyróżnione w grafiku – w osobnej żółtej ramce, żeby instruktor ich nie przeoczył.'] },
     { v: '1.83', d: '30.11.2026', p: [
       '🏫 Nowa szkoła może założyć konto bez kodu aktywacyjnego – wysyła zgłoszenie, a po aktywacji od razu wchodzi do programu.'] },
     { v: '1.81', d: '27.11.2026', p: [
@@ -5098,7 +5104,7 @@
       const kat = k && k.kategoria ? `<span class="kat">${esc(k.kategoria)}</span>` : '';
       const wyr = k ? wyroznik(k, edyt) : '';
       const prow = edyt && k && k.instruktor_id && k.instruktor_id !== idI ? instruktorzy.find(i => i.id === k.instruktor_id) : null;
-      const opis = [egzTxt(j), k && j.rodzaj !== 'inne' ? postepTekst(k, j) : '', j.uwagi ? esc(j.uwagi) : '',
+      const opis = [egzTxt(j), k && j.rodzaj !== 'inne' ? postepTekst(k, j) : '',
         prow ? '👤 prowadzi: ' + esc(prow.imie_nazwisko) : '']
         .filter(Boolean).join(' · ');
       let ostrz = '';
@@ -5117,7 +5123,7 @@
       const wyn = wynikHtml(j);
       return `<div class="jazda ${j.rodzaj}${wstepna(j) ? ' wstepna' : ''}${kj ? ' kolizja' : ''}${edyt ? ' edyt' : ''}${j.wynik === 'nie' ? ' egz-nie' : ''}" data-id="${j.id}">
           <span class="godz">${godzina(j.poczatek)}–${godzina(j.koniec)}</span>
-          <div class="kto"><b>${kto}</b>${kat}${wyr ? `<span class="wyr">${esc(wyr)}</span>` : ''}${wstepna(j) ? '<span class="znak-wst">❓ do potwierdzenia</span>' : ''}${j.nie_liczy && k ? '<span class="znak-nl">nie wlicza się kursantowi</span>' : ''}${opis ? '<br><span>' + opis + '</span>' : ''}${ostrz}</div>${tel}${wyn}</div>`;
+          <div class="kto"><b>${kto}</b>${kat}${wyr ? `<span class="wyr">${esc(wyr)}</span>` : ''}${wstepna(j) ? '<span class="znak-wst">❓ do potwierdzenia</span>' : ''}${j.nie_liczy && k ? '<span class="znak-nl">nie wlicza się kursantowi</span>' : ''}${opis ? '<br><span>' + opis + '</span>' : ''}${j.uwagi ? `<div class="uw-j">📝 ${esc(j.uwagi)}</div>` : ''}${ostrz}</div>${tel}${wyn}</div>`;
     }).join('');
   }
   // ----- wynik egzaminu na kafelku (biuro i instruktor – swoje egzaminy) -----
@@ -6382,7 +6388,7 @@
       return `<tr><td>${godzina(j.poczatek)}–${godzina(j.koniec)}</td>
         <td>${k ? esc(nazwaK(k)) + (wyroznik(k, false) ? ` <small>(${esc(wyroznik(k, false))})</small>` : '') : (j.rodzaj === 'inne' ? 'Inne' : '—')}${j.rodzaj === 'egzamin' ? ` <b>(EGZAMIN${j.godz_egzaminu ? ' o ' + hm(j.godz_egzaminu) : ''})</b>` : ''}${wstepna(j) ? ' <i>(wstępnie – do potwierdzenia)</i>' : ''}${kol.has(j.id) ? ' <b>⚠️ (' + esc(kol.get(j.id).join('; ')) + ')</b>' : ''}</td>
         <td>${k ? esc(k.kategoria || '') : ''}</td><td>${k ? esc(k.telefon || '') : ''}</td>
-        <td>${post}</td><td>${esc(j.uwagi || '')}</td></tr>${przerwa}`;
+        <td>${post}</td><td><b>${esc(j.uwagi || '')}</b></td></tr>${przerwa}`;
     }).join('') || '<tr><td colspan="6">Brak zaplanowanych jazd.</td></tr>';
     const pusty = '<tr class="pusty"><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
     const wolne = d.wolne.length ? `<p><b>Wolne:</b> ${d.wolne.map(w => (w.godz_od ? hm(w.godz_od) + '–' + hm(w.godz_do) : 'cały dzień') + (w.uwagi ? ' (' + esc(w.uwagi) + ')' : '')).join(', ')}</p>` : '';
