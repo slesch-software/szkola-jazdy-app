@@ -2182,7 +2182,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.85';
+  const WERSJA = '1.86';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2196,8 +2196,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.85', d: '03.12.2026', p: [
-      '🔔 Naprawione powiadomienia o zmianie grafiku w telefonach (Android) – po włączeniu przychodzi próbne powiadomienie.'] },
+    { v: '1.86', d: '03.12.2026', p: [
+      '🔔 Naprawione powiadomienia o zmianie grafiku w telefonach (Android) – po włączeniu przychodzi próbne powiadomienie. Tym samym przyciskiem można je też wyłączyć.'] },
     { v: '1.84', d: '02.12.2026', p: [
       '📝 Uwagi do jazdy wyróżnione w grafiku – w osobnej żółtej ramce, żeby instruktor ich nie przeoczył.'] },
     { v: '1.83', d: '30.11.2026', p: [
@@ -6710,8 +6710,16 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
   }
-  async function powiadom(tytul, tresc, tag) {
-    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  const powiadWyl = () => { try { return localStorage.getItem('powiad_wyl') === '1'; } catch (_) { return false; } };
+  function napisPowiad() {
+    const b = $('i-powiad');
+    if (!('Notification' in window)) { b.textContent = '🔔 Włącz powiadomienia o zmianach'; return; }
+    if (Notification.permission === 'denied') b.textContent = '🔕 Powiadomienia zablokowane w przeglądarce';
+    else if (Notification.permission === 'granted' && !powiadWyl()) b.textContent = '🔔 Powiadomienia włączone – kliknij, aby wyłączyć';
+    else b.textContent = '🔕 Powiadomienia wyłączone – kliknij, aby włączyć';
+  }
+  async function powiadom(tytul, tresc, tag, mimoWyl) {
+    if (!('Notification' in window) || Notification.permission !== 'granted' || (powiadWyl() && !mimoWyl)) return false;
     const opcje = { body: tresc, icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true };
     try {
       const reg = swReg || ('serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null);
@@ -6723,14 +6731,21 @@
   $('i-powiad').onclick = async () => {
     if (!('Notification' in window)) { komunikat('Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj najpierw program do ekranu początkowego (Udostępnij → Do ekranu początkowego) i otwórz go z ikony.'); return; }
     if (Notification.permission === 'denied') { komunikat(POWIAD_ZABLOK); return; }
+    if (Notification.permission === 'granted' && !powiadWyl()) {   // wyłączanie
+      try { localStorage.setItem('powiad_wyl', '1'); } catch (_) {}
+      napisPowiad();
+      komunikat('Powiadomienia wyłączone – nie będą przychodzić na tym telefonie. Możesz je włączyć tym samym przyciskiem.');
+      return;
+    }
     const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-    $('i-powiad').textContent = p === 'granted' ? '🔔 Powiadomienia włączone' : '🔕 Powiadomienia zablokowane w przeglądarce';
+    if (p === 'granted') { try { localStorage.removeItem('powiad_wyl'); } catch (_) {} }
+    napisPowiad();
     if (p !== 'granted') { komunikat(p === 'denied' ? POWIAD_ZABLOK : 'Powiadomienia nie zostały włączone.'); return; }
-    const ok = await powiadom('Grafik OSK', 'Powiadomienia działają ✅ – dostaniesz informację, gdy zmieni się Twój grafik na dziś lub jutro.', 'test');
+    const ok = await powiadom('Grafik OSK', 'Powiadomienia działają ✅ – dostaniesz informację, gdy zmieni się Twój grafik na dziś lub jutro.', 'test', true);
     komunikat(ok ? 'Powiadomienia włączone – właśnie przyszło próbne powiadomienie.\n\nUwaga: na razie przychodzą, gdy program jest otwarty (także w tle). Gdy przeglądarka jest zamknięta, telefon ich nie dostanie.'
                  : 'Zgoda jest, ale telefon nie pokazał powiadomienia. Odśwież stronę i spróbuj jeszcze raz.');
   };
-  if ('Notification' in window && Notification.permission === 'granted') $('i-powiad').textContent = '🔔 Powiadomienia włączone';
+  napisPowiad();
 
   // ===== GRAFIK JAKO OBRAZEK =====
   function rysujKarte(sekcje, dzien) {
