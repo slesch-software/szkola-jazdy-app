@@ -2182,7 +2182,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.84';
+  const WERSJA = '1.85';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2196,6 +2196,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
+    { v: '1.85', d: '03.12.2026', p: [
+      '🔔 Naprawione powiadomienia o zmianie grafiku w telefonach (Android) – po włączeniu przychodzi próbne powiadomienie.'] },
     { v: '1.84', d: '02.12.2026', p: [
       '📝 Uwagi do jazdy wyróżnione w grafiku – w osobnej żółtej ramce, żeby instruktor ich nie przeoczył.'] },
     { v: '1.83', d: '30.11.2026', p: [
@@ -4869,7 +4871,11 @@
     return profil && !$('s-panel').classList.contains('hidden') && !$('tab-grafik').classList.contains('hidden') &&
       ['modal-jazda', 'modal-kursant', 'modal-wolne', 'modal-wa', 'modal-druk', 'modal-pin', 'modal-konto', 'modal-tekst', 'modal-wyklad', 'modal-obecnosc', 'modal-godziny', 'modal-stawki', 'modal-zdal', 'modal-umow', 'modal-umj'].every(id => $(id).classList.contains('hidden'));
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && widacGrafik()) ladujDzien(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (widacGrafik()) ladujDzien(true);
+    if (profil && profil.rola !== 'biuro') sprawdzZmiany();
+  });
 
   async function ladujInstruktorow() {
     const { data, error } = await sb.from('instruktorzy').select('*').eq('szkola_id', profil.szkola_id).order('imie_nazwisko');
@@ -6681,7 +6687,7 @@
         nowe.push({ dz, n: sumaJazd(d.jazdy).n });
         let powiad = null; try { powiad = localStorage.getItem('powiad_' + gInstr + '_' + dz); } catch (_) {}
         if (powiad !== p && 'Notification' in window && Notification.permission === 'granted') {
-          try { new Notification('Zmiana w grafiku', { body: `${relDzien(dz)} (${dataKrotka(dz)}) – ${sumaJazd(d.jazdy).n} ${slowoJazd(sumaJazd(d.jazdy).n)}`, icon: 'icon-192.png', tag: 'grafik-' + dz }); } catch (_) {}
+          powiadom('Zmiana w grafiku', `${relDzien(dz)} (${dataKrotka(dz)}) – ${sumaJazd(d.jazdy).n} ${slowoJazd(sumaJazd(d.jazdy).n)}. Kliknij, żeby zobaczyć.`, 'grafik-' + dz);
           try { localStorage.setItem('powiad_' + gInstr + '_' + dz, p); } catch (_) {}
         }
       }
@@ -6699,10 +6705,30 @@
       <button type="button" data-dz="${z.dz}">Pokaż</button></div>`).join('');
     el.querySelectorAll('button[data-dz]').forEach(b => b.onclick = () => { gDzien = b.dataset.dz; ladujDzien(); window.scrollTo(0, 0); });
   }
+  // powiadomienie: w telefonach (Android) tylko przez service worker – zwykłe new Notification() tam nie działa
+  let swReg = null;
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  }
+  async function powiadom(tytul, tresc, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+    const opcje = { body: tresc, icon: 'icon-192.png', badge: 'icon-192.png', tag, renotify: true };
+    try {
+      const reg = swReg || ('serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null);
+      if (reg) { await reg.showNotification(tytul, opcje); return true; }
+    } catch (_) {}
+    try { new Notification(tytul, opcje); return true; } catch (_) { return false; }
+  }
+  const POWIAD_ZABLOK = 'Powiadomienia są zablokowane dla tej strony.\n\nTelefon (Chrome): kliknij ikonkę obok adresu (kłódka lub suwaki) → Uprawnienia → Powiadomienia → Zezwól.\nJeśli program jest dodany do ekranu głównego: przytrzymaj jego ikonę → Informacje o aplikacji → Powiadomienia → włącz.\n\nPotem kliknij ten przycisk jeszcze raz.';
   $('i-powiad').onclick = async () => {
-    if (!('Notification' in window)) { komunikat('Ta przeglądarka nie obsługuje powiadomień.'); return; }
-    const p = await Notification.requestPermission();
+    if (!('Notification' in window)) { komunikat('Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj najpierw program do ekranu początkowego (Udostępnij → Do ekranu początkowego) i otwórz go z ikony.'); return; }
+    if (Notification.permission === 'denied') { komunikat(POWIAD_ZABLOK); return; }
+    const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     $('i-powiad').textContent = p === 'granted' ? '🔔 Powiadomienia włączone' : '🔕 Powiadomienia zablokowane w przeglądarce';
+    if (p !== 'granted') { komunikat(p === 'denied' ? POWIAD_ZABLOK : 'Powiadomienia nie zostały włączone.'); return; }
+    const ok = await powiadom('Grafik OSK', 'Powiadomienia działają ✅ – dostaniesz informację, gdy zmieni się Twój grafik na dziś lub jutro.', 'test');
+    komunikat(ok ? 'Powiadomienia włączone – właśnie przyszło próbne powiadomienie.\n\nUwaga: na razie przychodzą, gdy program jest otwarty (także w tle). Gdy przeglądarka jest zamknięta, telefon ich nie dostanie.'
+                 : 'Zgoda jest, ale telefon nie pokazał powiadomienia. Odśwież stronę i spróbuj jeszcze raz.');
   };
   if ('Notification' in window && Notification.permission === 'granted') $('i-powiad').textContent = '🔔 Powiadomienia włączone';
 
