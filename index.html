@@ -211,12 +211,13 @@
   .tryb-wyb button span{color:var(--m);font-size:13px}
   .tryb-wyb button.on{border:2px solid var(--g);background:#fefce8}
   @media(max-width:420px){.tryb-wyb{grid-template-columns:minmax(0,1fr)}}
-  .tryb-solo #t-miesiac,.tryb-solo #t-wyklady,.tryb-solo #pk-karta,.tryb-solo #pk-pokaz-w{display:none!important}
-  .tryb-solo #tab-osoby > [data-zw="rozl"],.tryb-solo #tab-osoby > [data-zw="iedyt"],.tryb-solo #tab-osoby > [data-zw="rez"],
-  .tryb-solo #tab-osoby > [data-zw="kod"],.tryb-solo #tab-osoby > [data-zw="osoby"],.tryb-solo #tab-osoby > [data-zw="wyklady"],
+  .tryb-solo #t-wyklady,.tryb-solo #pk-karta,.tryb-solo #pk-pokaz-w{display:none!important}
+  .tryb-solo #tab-osoby > [data-zw="iedyt"],.tryb-solo #tab-osoby > [data-zw="rez"],.tryb-solo #tab-osoby > [data-zw="wyklady"],
+  .solo-jeden #tab-osoby > [data-zw="kod"],.solo-jeden #tab-osoby > [data-zw="osoby"],
   .tryb-solo #tab-osoby:not(.tylko-auto) > [data-zw="poj"]{display:none!important}
   #tab-osoby.tylko-auto > *:not([data-zw="poj"]){display:none!important}
-  .solo-jeden #g-instr-pasek,.solo-jeden #g-widok,.solo-jeden #g-kolejnosc,.solo-jeden #g-wa{display:none!important}
+  .tryb-solo #g-widok,.tryb-solo #g-kolejnosc,.solo-1zakl #g-instr-pasek,.tryb-solo.solo-wlasny #g-wa{display:none!important}
+  .solo-jeden label[for="j-instr"],.solo-jeden #j-instr{display:none!important}
   .pk-karta{background:#fff;border:1px solid var(--b);border-left:4px solid var(--ga);border-radius:12px;padding:12px 16px;margin:0 0 12px}
   .pk-karta > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
   .pk-karta > summary::-webkit-details-marker{display:none}
@@ -2227,7 +2228,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.89';
+  const WERSJA = '1.90';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2241,6 +2242,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
+    { v: '1.90', d: '04.12.2026', p: [
+      '👤 Solo: można dodać instruktora-pomocnika (bez konta). Jego zakładka pokazuje się w grafiku tylko w dni, gdy ma jazdy. Nowa zakładka „📊 Godziny” – kto ile wyjeździł w miesiącu, z podziałem na dni, wydruk i Excel.'] },
     { v: '1.89', d: '04.12.2026', p: [
       '👤 Wersja Solo dla szkoły jednoosobowej – właściciel jest biurem i instruktorem, prosty ekran: Grafik, Kursanci, Auto. Wybór przy zakładaniu szkoły albo w Ustawieniach → „Wersja programu”.'] },
     { v: '1.87', d: '04.12.2026', p: [
@@ -3059,6 +3062,15 @@
     document.body.classList.toggle('tryb-solo', jestSolo());
     document.body.classList.toggle('solo-jeden', soloJeden());
     $('t-auto').classList.toggle('hidden', !jestSolo());
+    $('t-miesiac').innerHTML = jestSolo() ? '<span class="ik">📊</span>Godziny' : '<span class="ik">📅</span>Miesiąc';
+    const kInstr = document.querySelector('#tab-osoby [data-zw="instr"]');
+    if (kInstr) {
+      kInstr.querySelector('h2').textContent = jestSolo() ? '🚗 Instruktorzy (Ty i pomocnicy)' : 'Instruktorzy w grafiku';
+      kInstr.querySelector('.hint').textContent = jestSolo()
+        ? 'Ty jesteś w grafiku jako instruktor. Gdy czasem jeździ u Ciebie inny instruktor, dodaj go tutaj – nie musi mieć konta. Jego zakładka pokaże się w grafiku tylko w dni, gdy ma jazdy; grafik wyślesz mu przyciskiem 📲 WhatsApp. Godziny każdego zobaczysz w zakładce „Godziny”.'
+        : 'Instruktor może być w grafiku także bez konta. Gdy później założy konto pod tym samym imieniem i nazwiskiem, po zatwierdzeniu połączy się z tym wpisem.';
+      $('i-dodaj').textContent = jestSolo() ? '+ Dodaj instruktora (pomocnika)' : '+ Instruktor bez konta';
+    }
     const sz = (profil && profil.szkoly) || {};
     $('tryb-ust').closest('.card').classList.toggle('hidden', !('tryb' in sz));
     document.querySelectorAll('[data-tryb-u]').forEach(b => b.classList.toggle('on', b.dataset.trybU === (sz.tryb || 'pelny')));
@@ -4932,7 +4944,7 @@
   let gWidok = (() => { try { return localStorage.getItem('g_widok') || 'kolumny'; } catch (_) { return 'kolumny'; } })();
   const szeroko = () => window.innerWidth >= 900;
   let gSiatka = (() => { try { return localStorage.getItem('g_siatka') !== 'nie'; } catch (_) { return true; } })();
-  const trybKolumn = () => profil && profil.rola === 'biuro' && szeroko() && gWidok === 'kolumny' && !soloJeden();
+  const trybKolumn = () => profil && profil.rola === 'biuro' && szeroko() && gWidok === 'kolumny' && !jestSolo();
   let gWolne = [];
   let gKursanci = new Map();
   let gPostep = new Map();
@@ -4946,6 +4958,7 @@
     if (profil.rola === 'biuro') {
       try { gInstr = localStorage.getItem('g_instr_' + profil.szkola_id); } catch (_) {}
       if (!instruktorzy.some(i => i.id === gInstr && i.aktywny)) gInstr = (instruktorzy.find(i => i.aktywny) || {}).id || null;
+      if (profil.szkoly && profil.szkoly.tryb === 'solo') { const m = instruktorzy.find(i => i.user_id === ja.id && i.aktywny); if (m && !sessionStorage.getItem('solo_wyb')) gInstr = m.id; }
     } else {
       const moj = instruktorzy.find(i => i.user_id === ja.id);
       gInstr = moj ? moj.id : null;
@@ -4995,8 +5008,29 @@
     }
     if (!error) gKursanci = new Map(data.map(k => [k.id, k]));
   }
+  let soloDzien = new Set();   // Solo: instruktorzy, którzy mają jazdy w oglądanym dniu
+  const jaInstr = () => (instruktorzy.find(i => i.user_id === (ja && ja.id)) || {}).id;
+  async function ladujSoloDzien() {
+    if (!jestSolo() || soloJeden()) { soloDzien = new Set(); return; }
+    const od = new Date(gDzien + 'T00:00:00'), doo = new Date(od); doo.setDate(doo.getDate() + 1);
+    const { data } = await sb.from('jazdy').select('instruktor_id').eq('szkola_id', profil.szkola_id)
+      .gte('poczatek', od.toISOString()).lt('poczatek', doo.toISOString());
+    const n = new Set((data || []).map(x => x.instruktor_id));
+    const zm = n.size !== soloDzien.size || [...n].some(x => !soloDzien.has(x));
+    soloDzien = n;
+    const moj = jaInstr();
+    if (moj && gInstr !== moj && !n.has(gInstr)) { gInstr = moj; wypelnijInstr(); ladujDzien(true); return; }   // pomocnik nie ma jazd tego dnia → wracamy do własnego grafiku
+    if (zm) wypelnijInstr();
+  }
   function wypelnijInstr() {
-    const akt = instruktorzy.filter(i => i.aktywny || i.id === gInstr);
+    let akt = instruktorzy.filter(i => i.aktywny || i.id === gInstr);
+    if (jestSolo()) {
+      const moj = jaInstr();
+      akt = akt.filter(i => i.id === moj || i.id === gInstr || soloDzien.has(i.id))
+        .sort((a, b) => (b.id === moj) - (a.id === moj));
+      document.body.classList.toggle('solo-1zakl', akt.length <= 1);
+      document.body.classList.toggle('solo-wlasny', gInstr === moj);
+    } else document.body.classList.remove('solo-1zakl', 'solo-wlasny');
     const opcje = akt.map(i => `<option value="${i.id}">${esc(i.imie_nazwisko)}</option>`).join('');
     $('g-instr').innerHTML = opcje || '<option value="">— brak instruktorów —</option>';
     if (gInstr) $('g-instr').value = gInstr;
@@ -5004,7 +5038,7 @@
       `<button type="button" data-id="${i.id}" class="${i.id === gInstr ? 'on' : ''}">${esc(i.imie_nazwisko)}</button>`).join('');
     $('g-instr-zakl').querySelectorAll('button').forEach(b => b.onclick = () => {
       gInstr = b.dataset.id;
-      try { localStorage.setItem('g_instr_' + profil.szkola_id, gInstr); } catch (_) {}
+      try { localStorage.setItem('g_instr_' + profil.szkola_id, gInstr); sessionStorage.setItem('solo_wyb', '1'); } catch (_) {}
       wypelnijInstr(); ladujDzien();
     });
     const on = $('g-instr-zakl').querySelector('.on');
@@ -5042,6 +5076,7 @@
     const nr = ++ladujNr;
     pokazNaglowek();
     ladujNotatki();
+    if (jestSolo()) ladujSoloDzien();
     if (!gInstr) {
       $('g-lista').innerHTML = profil.rola === 'biuro'
         ? '<p class="hint">Nie ma jeszcze instruktorów w grafiku. Dodaj ich w zakładce „Ustawienia” → „Instruktorzy w grafiku”.</p>'
