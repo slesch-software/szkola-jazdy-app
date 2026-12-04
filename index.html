@@ -646,10 +646,11 @@
     .logo-n{max-height:76px;max-width:min(240px,100%)}
     #p-szkola{font-size:19px;line-height:1.2}
   }
-  .kto-kafle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+  .kto-kafle{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .kto-kafel{background:#fff;border:2px solid var(--b);border-radius:14px;padding:14px 12px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:2px;min-height:44px}
   .kto-kafel .e{font-size:26px}.kto-kafel b{font-size:16px;margin-top:4px}.kto-kafel span:last-child{font-size:12.5px;color:var(--m);line-height:1.35}
   .kto-kafel.on{border-color:var(--gy);background:#fffbe6;box-shadow:0 0 0 3px rgba(245,196,0,.25)}
+  @media(max-width:600px){.kto-kafle{grid-template-columns:minmax(0,1fr);gap:8px}.kto-kafle .kto-kafel{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;row-gap:0;align-items:center;text-align:left;padding:10px 12px}.kto-kafle .kto-kafel .e{grid-row:span 2;font-size:24px;text-align:center}.kto-kafle .kto-kafel b{margin-top:0}}
   .kto-podp{font-size:13.5px;color:var(--m);background:#f4f6f8;border-radius:10px;padding:10px 12px;margin:14px 0 0;line-height:1.45}
   .kto-podp button{background:none;border:none;padding:0;font:inherit;color:var(--gl);text-decoration:underline;cursor:pointer}
   .logo-l{display:block;max-height:110px;max-width:min(280px,100%);object-fit:contain;margin:0 auto 10px}
@@ -1065,6 +1066,7 @@
         <div class="ls-kafel"><b>🔗 Kursant widzi swoje jazdy</b><p>Osobisty link bez logowania: najbliższe jazdy, wyjeżdżone godziny, termin egzaminu.</p></div>
         <div class="ls-kafel"><b>💬 WhatsApp i SMS</b><p>Grafik dnia do instruktorów jednym kliknięciem, przypomnienia o jeździe dla kursantów.</p></div>
         <div class="ls-kafel"><b>🖨 Wydruki i Excel</b><p>Grafik dnia i tygodnia do druku, karta kursanta, zestawienie godzin instruktorów, eksport do Excela.</p></div>
+        <div class="ls-kafel"><b>👤 Wersja Solo</b><p>Dla szkoły jednoosobowej: prosty grafik, kursanci, auto z przeglądem i OC. Gdy zatrudnisz instruktora – jednym kliknięciem pełna wersja.</p></div>
         <div class="ls-kafel"><b>🔒 Bezpieczeństwo</b><p>Codzienna kopia na Dysk Google, kosz 30 dni, PIN, historia zmian. Instruktor nie widzi PESEL ani PKK.</p></div>
         <div class="ls-kafel"><b>⌚ Zegarek Garmin</b><p>Instruktor widzi najbliższą jazdę i grafik dnia na zegarku Garmin – Fenix, Forerunner, Venu, Instinct i inne.</p></div>
         <div class="ls-kafel"><b>👥 Cały zespół</b><p>Kilka osób w biurze, każdy instruktor na swoim koncie. Dane szkoły na serwerach w UE.</p></div>
@@ -1137,8 +1139,9 @@
     <h1>Program dla szkół jazdy</h1>
     <p class="sub">Wybierz, kim jesteś:</p>
     <div class="kto-kafle">
-      <button type="button" class="kto-kafel" data-kto="biuro"><span class="e" aria-hidden="true">🏢</span><b>Biuro OSK</b><span>grafik wszystkich, kursanci, ustawienia</span></button>
-      <button type="button" class="kto-kafel" data-kto="instruktor"><span class="e" aria-hidden="true">🚗</span><b>Instruktor</b><span>„Mój grafik jazd”</span></button>
+      <button type="button" class="kto-kafel" data-kto="biuro"><span class="e" aria-hidden="true">🏢</span><b>Biuro OSK</b><span>szkoła z biurem i instruktorami</span></button>
+      <button type="button" class="kto-kafel" data-kto="solo"><span class="e" aria-hidden="true">👤</span><b>Prowadzę sam (Solo)</b><span>jeżdżę sam, mam własną szkołę</span></button>
+      <button type="button" class="kto-kafel" data-kto="instruktor"><span class="e" aria-hidden="true">🚗</span><b>Instruktor</b><span>jeżdżę w czyjejś szkole – „Mój grafik jazd”</span></button>
     </div>
     <div class="card">
       <h2 id="l-tytul" style="margin:0 0 12px;font-size:19px"></h2>
@@ -2224,7 +2227,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.88';
+  const WERSJA = '1.89';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2238,7 +2241,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.88', d: '04.12.2026', p: [
+    { v: '1.89', d: '04.12.2026', p: [
       '👤 Wersja Solo dla szkoły jednoosobowej – właściciel jest biurem i instruktorem, prosty ekran: Grafik, Kursanci, Auto. Wybór przy zakładaniu szkoły albo w Ustawieniach → „Wersja programu”.'] },
     { v: '1.87', d: '04.12.2026', p: [
       '🔔 Powiadomienia push dla instruktorów – przypomnienie przed jazdą (5–60 min, do wyboru) i informacja o zmianach w grafiku. Przychodzą także przy zamkniętym programie.'] },
@@ -2477,12 +2480,15 @@
   function ustawKto(k) {
     ktoLog = k; try { localStorage.setItem('kto_log', k); } catch (_) {}
     document.querySelectorAll('.kto-kafel').forEach(b => { b.classList.toggle('on', b.dataset.kto === k); b.setAttribute('aria-pressed', b.dataset.kto === k); });
-    $('l-tytul').textContent = k === 'biuro' ? '🏢 Logowanie – biuro OSK' : '🚗 Logowanie – instruktor';
+    const szk = k === 'biuro' || k === 'solo';   // Solo = konto biura szkoły jednoosobowej
+    $('l-tytul').textContent = k === 'biuro' ? '🏢 Logowanie – biuro OSK' : k === 'solo' ? '👤 Logowanie – szkoła Solo' : '🚗 Logowanie – instruktor';
     $('i-email').placeholder = k === 'biuro' ? 'biuro@twojaszkola.pl' : 'twój e-mail';
-    $('l-podp').innerHTML = k === 'biuro'
+    $('l-podp').innerHTML = k === 'solo'
+      ? 'Pierwszy raz? <button type="button" id="l-kod">Załóż konto i swoją szkołę Solo →</button>'
+      : k === 'biuro'
       ? 'Zakładasz nową szkołę? <button type="button" id="l-kod">Załóż konto szkoły →</button>'
       : 'Nie masz konta? Poproś biuro o zaproszenie albo <button type="button" id="l-kod">załóż konto z kodem szkoły →</button>';
-    $('l-kod').onclick = () => { try { localStorage.setItem('chce_nowa', k === 'biuro' ? '1' : '0'); } catch (_) {} ustawTryb('rej'); $('i-imie').focus(); };
+    $('l-kod').onclick = () => { try { localStorage.setItem('chce_nowa', szk ? '1' : '0'); } catch (_) {} ustawTryb('rej'); $('i-imie').focus(); };
   }
   document.querySelectorAll('.kto-kafel').forEach(b => b.onclick = () => ustawKto(b.dataset.kto));
   ustawKto(ktoLog);
@@ -2956,6 +2962,7 @@
       }
       pokaz('s-kod');
       try {
+        if (localStorage.getItem('kto_log') === 'solo') { const b = document.querySelector('[data-tryb-n="solo"]'); if (b) b.click(); }
         const k = localStorage.getItem('kod_akt'); if (k && !$('i-kod-akt').value) $('i-kod-akt').value = k;
         if ((localStorage.getItem('chce_nowa') === '1' || k || z) && $('kt-nowa')) $('kt-nowa').click();
       } catch (_) {}
