@@ -348,6 +348,23 @@
   .um-ok.wyb{background:#16a34a;color:#fff;border-color:#16a34a}
   .um-st{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding:6px;border-radius:8px;background:#f0fdf4}
   .um-st button{padding:6px 10px;font-size:13.5px;margin:0}
+  .um-sheet{max-width:720px}
+  .um-hist{border:1px solid var(--b);border-radius:12px;padding:8px 12px;margin:0 0 10px;background:#f8fafc}
+  .um-hist summary{cursor:pointer;font-weight:700;font-size:15px;padding:2px 0}
+  .umh-n{font-size:12.5px;font-weight:700;color:var(--m);text-transform:uppercase;letter-spacing:.03em;margin:10px 0 4px}
+  .umh-j{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--b);border-left:4px solid var(--g);border-radius:8px;padding:6px 9px;margin:0 0 5px;font-size:13.5px;line-height:1.35;cursor:pointer;color:var(--t)}
+  .umh-j:hover{border-color:var(--gy)}
+  .umh-j.egz{border-left-color:#16a34a}.umh-j.inne{border-left-color:#94a3b8}.umh-j.odb{opacity:.8}
+  .umh-j b{font-size:14px}.umh-j .umh-i{color:var(--m)}
+  .umh-uw{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:6px;background:#fef9c3;color:#713f12;font-size:12.5px}
+  .umh-brak{font-size:13.5px;color:var(--m);margin:4px 0}
+  @media(max-width:1099px){.um-uklad{display:flex;flex-direction:column}.um-prawa{order:-1}}
+  @media(min-width:1100px){
+    .um-sheet{max-width:1120px}
+    .um-uklad{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+    .um-prawa{position:sticky;top:0}
+    .um-hist{margin:0;max-height:calc(100vh - 140px);overflow:auto}
+  }
   .um-x{position:absolute;top:10px;right:10px;width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:17px;line-height:1;cursor:pointer}
   .um-x:hover{background:#f3f4f6}
   .um-st .um-reczne{background:none;border-style:dashed;color:var(--m)}
@@ -861,6 +878,15 @@
   html[data-motyw="ciemny"] .um-ok.krotkie{border-color:var(--b);background:#192128;color:var(--m)}
   html[data-motyw="ciemny"] .um-ok.wyb{background:#16a34a;color:#fff;border-color:#16a34a}
   html[data-motyw="ciemny"] .um-st{background:#15331e}
+  html[data-motyw="ciemny"] .um-hist{border:1px solid var(--b);background:#192128}
+  html[data-motyw="ciemny"] .umh-n{color:var(--m)}
+  html[data-motyw="ciemny"] .umh-j{background:#1b2128;border:1px solid var(--b);border-left:4px solid var(--g);color:var(--t)}
+  html[data-motyw="ciemny"] .umh-j:hover{border-color:var(--gy)}
+  html[data-motyw="ciemny"] .umh-j.egz{border-left-color:#16a34a}
+  html[data-motyw="ciemny"] .umh-j.inne{border-left-color:#626c79}
+  html[data-motyw="ciemny"] .umh-j .umh-i{color:var(--m)}
+  html[data-motyw="ciemny"] .umh-uw{background:#55501a;color:#f2cfb0}
+  html[data-motyw="ciemny"] .umh-brak{color:var(--m)}
   html[data-motyw="ciemny"] .um-x{border:1px solid #4c5056;background:#1b2128;color:#c6cdd8}
   html[data-motyw="ciemny"] .um-x:hover{background:#232528}
   html[data-motyw="ciemny"] .um-st .um-reczne{background:none;color:var(--m)}
@@ -1893,10 +1919,11 @@
 
 <!-- Okno: umów jazdy kursantowi -->
 <div id="modal-umow" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="sheet" style="max-width:720px;position:relative">
+  <div class="sheet um-sheet" style="position:relative">
     <button type="button" id="um-x" class="um-x" aria-label="Zamknij" title="Zamknij (Esc)">✕</button>
     <h2 style="margin-top:0;padding-right:40px" id="um-tytul">📅 Umów jazdy</h2>
     <p class="hint" id="um-postep" style="margin-top:-4px"></p>
+    <div class="um-uklad"><div class="um-lewa">
     <div class="um-opcje">
       <div><label for="um-instr">Instruktor</label><select id="um-instr"></select></div>
       <div><label>Rodzaj</label><div class="um-ch" id="um-rodzaj">
@@ -1917,6 +1944,9 @@
     </div>
     <button id="um-zamknij" class="btn" type="button">Zamknij</button>
     <div id="m-umow" class="msg"></div>
+    </div>
+    <aside class="um-prawa"><details id="um-hist" class="um-hist"><summary id="um-hist-tyt">📋 Jazdy kursanta</summary><div id="um-hist-lista"></div></details></aside>
+    </div>
   </div>
 </div>
 
@@ -2242,7 +2272,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.91';
+  const WERSJA = '1.92';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2256,6 +2286,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
+    { v: '1.92', d: '04.12.2026', p: [
+      '📋 „Umów jazdy” pokazuje obok wolnych okienek listę jazd kursanta – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] },
     { v: '1.91', d: '04.12.2026', p: [
       '👤 Solo: można dodać instruktora-pomocnika (bez konta). Jego zakładka pokazuje się w grafiku tylko w dni, gdy ma jazdy. Nowa zakładka „📊 Godziny” – kto ile wyjeździł w miesiącu, z podziałem na dni, wydruk i Excel.'] },
     { v: '1.89', d: '04.12.2026', p: [
@@ -5503,8 +5535,35 @@
       sb.from('jazdy').select('*').eq('kursant_id', umK.id).order('poczatek')]);
     if (j.error || w.error || jk.error) { $('um-dni').innerHTML = `<p class="hint">${esc(tlumacz(j.error || w.error || jk.error))}</p>`; return; }
     umJazdyI = j.data || []; umWolneI = wolneOk(w.data); umJazdyK = jk.data || [];
+    try { rysujHistUm(); } catch (e) { console.error(e); }
     try { rysujUmow(); }
     catch (e) { console.error(e); $('um-dni').innerHTML = `<p class="hint">Nie udało się pokazać wolnych okienek (${esc(e.message || String(e))}). Zamknij okno i spróbuj ponownie.</p>`; }
+  }
+  // lista jazd kursanta obok wolnych okienek (zaplanowane i odbyte, z instruktorem)
+  function rysujHistUm() {
+    const teraz = new Date(), wsz = umJazdyK.slice().sort((a, b) => new Date(a.poczatek) - new Date(b.poczatek));
+    const zapl = wsz.filter(j => new Date(j.koniec) > teraz), odb = wsz.filter(j => new Date(j.koniec) <= teraz).reverse();
+    const suma = l => fmtH(l.reduce((a, j) => a + minutyJazdy(j), 0));
+    const wiersz = (j, o) => {
+      const t = new Date(j.poczatek), ins = (instruktorzy.find(i => i.id === j.instruktor_id) || {}).imie_nazwisko || '—';
+      const rodz = j.rodzaj === 'egzamin' ? ' · 🎓 egzamin' + (j.godz_egzaminu ? ' ' + hm(j.godz_egzaminu) : '') + (j.wynik === 'zdal' ? ' ✅' : j.wynik === 'nie' ? ' ❌' : '')
+        : j.rodzaj === 'inne' ? ' · ' + (j.uwagi && /plac/i.test(j.uwagi) ? 'plac' : 'inne') : '';
+      return `<button type="button" class="umh-j${j.rodzaj === 'egzamin' ? ' egz' : j.rodzaj === 'inne' ? ' inne' : ''}${o ? ' odb' : ''}" data-umh="${j.id}" title="Pokaż ten dzień w grafiku">
+        <b>${DNI_KR[t.getDay()]} ${pad(t.getDate())}.${pad(t.getMonth() + 1)}</b> ${godzina(j.poczatek)}–${godzina(j.koniec)} · ${fmtH(minutyJazdy(j))} h<br>
+        <span class="umh-i">🚗 ${esc(ins)}${rodz}</span>${j.uwagi && !(j.rodzaj === 'inne' && /^\s*plac\s*$/i.test(j.uwagi)) ? `<br><span class="umh-uw">📝 ${esc(j.uwagi)}</span>` : ''}</button>`;
+    };
+    $('um-hist-tyt').textContent = `📋 Jazdy kursanta (${wsz.length})`;
+    $('um-hist-lista').innerHTML =
+      `<div class="umh-n">Zaplanowane · ${zapl.length} · ${suma(zapl)} h</div>` + (zapl.length ? zapl.map(j => wiersz(j, false)).join('') : '<p class="umh-brak">Brak zaplanowanych jazd.</p>') +
+      `<div class="umh-n">Odbyte · ${odb.length} · ${suma(odb)} h</div>` + (odb.length ? odb.map(j => wiersz(j, true)).join('') : '<p class="umh-brak">Jeszcze brak odbytych jazd.</p>');
+    $('um-hist-lista').querySelectorAll('[data-umh]').forEach(b => b.onclick = () => {
+      const j = umJazdyK.find(x => x.id === b.dataset.umh); if (!j) return;
+      zamknijUmow();
+      gDzien = dzisStr(new Date(j.poczatek));
+      if (j.instruktor_id && instruktorzy.some(i => i.id === j.instruktor_id)) { gInstr = j.instruktor_id; try { sessionStorage.setItem('solo_wyb', '1'); } catch (_) {} wypelnijInstr(); }
+      ustawZakladke('grafik'); ladujDzien(); window.scrollTo(0, 0);
+    });
+    if (window.innerWidth >= 1100) $('um-hist').open = true;
   }
   // wolne okienka (min. 30 min) instruktora w dniu dz, z uwzględnieniem jazd kursanta u innych instruktorów
   function okienkaUm(idI, dz) {
