@@ -204,6 +204,19 @@
   #zm-baner .wr{flex-wrap:wrap}
   .znak-wst{display:inline-block;font-size:12px;font-weight:700;background:#fde68a;color:#92400e;border-radius:6px;padding:1px 7px;margin-left:6px}
   .znak-nl{display:inline-block;font-size:12px;font-weight:600;background:#e5e7eb;color:#374151;border-radius:6px;padding:1px 7px;margin-left:6px}
+  /* tryb Solo – jednoosobowa szkoła */
+  .tryb-wyb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 12px}
+  .tryb-wyb button{text-align:left;padding:10px 12px;border:1px solid var(--b);border-radius:10px;background:#fff;cursor:pointer;margin:0;font-size:14px;line-height:1.35;color:var(--t)}
+  .tryb-wyb button b{display:block;font-size:15px;margin-bottom:2px}
+  .tryb-wyb button span{color:var(--m);font-size:13px}
+  .tryb-wyb button.on{border:2px solid var(--g);background:#fefce8}
+  @media(max-width:420px){.tryb-wyb{grid-template-columns:minmax(0,1fr)}}
+  .tryb-solo #t-miesiac,.tryb-solo #t-wyklady,.tryb-solo #pk-karta,.tryb-solo #pk-pokaz-w{display:none!important}
+  .tryb-solo #tab-osoby > [data-zw="rozl"],.tryb-solo #tab-osoby > [data-zw="iedyt"],.tryb-solo #tab-osoby > [data-zw="rez"],
+  .tryb-solo #tab-osoby > [data-zw="kod"],.tryb-solo #tab-osoby > [data-zw="osoby"],.tryb-solo #tab-osoby > [data-zw="wyklady"],
+  .tryb-solo #tab-osoby:not(.tylko-auto) > [data-zw="poj"]{display:none!important}
+  #tab-osoby.tylko-auto > *:not([data-zw="poj"]){display:none!important}
+  .solo-jeden #g-instr-pasek,.solo-jeden #g-widok,.solo-jeden #g-kolejnosc,.solo-jeden #g-wa{display:none!important}
   .pk-karta{background:#fff;border:1px solid var(--b);border-left:4px solid var(--ga);border-radius:12px;padding:12px 16px;margin:0 0 12px}
   .pk-karta > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
   .pk-karta > summary::-webkit-details-marker{display:none}
@@ -760,6 +773,9 @@
   html[data-motyw="ciemny"] .ied-i{border-top:1px solid var(--b)}
   html[data-motyw="ciemny"] .znak-wst{background:#7d6c26;color:#f5bc99}
   html[data-motyw="ciemny"] .znak-nl{background:#2d3034;color:#c6cdd8}
+  html[data-motyw="ciemny"] .tryb-wyb button{border:1px solid var(--b);background:#1b2128;color:var(--t)}
+  html[data-motyw="ciemny"] .tryb-wyb button span{color:var(--m)}
+  html[data-motyw="ciemny"] .tryb-wyb button.on{border:2px solid var(--g);background:#3a3713}
   html[data-motyw="ciemny"] .pk-karta{background:#1b2128;border:1px solid var(--b);border-left:4px solid var(--ga)}
   html[data-motyw="ciemny"] .pk-karta > summary b{color:var(--t)}
   html[data-motyw="ciemny"] .pk-karta > summary span{color:var(--m)}
@@ -1178,6 +1194,11 @@
           <p class="hint">Kod szkoły otrzymasz od biura swojej szkoły.</p>
         </div>
         <div id="kod-nowa" class="hidden">
+          <label>Jak pracujesz?</label>
+          <div class="tryb-wyb" id="tryb-nowa">
+            <button type="button" data-tryb-n="solo"><b>👤 Jestem sam</b><span>Uczę sam, bez biura. Prosty grafik, kursanci i auto.</span></button>
+            <button type="button" data-tryb-n="pelny" class="on"><b>👥 Mam biuro i instruktorów</b><span>Pełny program: zespół, rozliczenia, zatwierdzanie.</span></button>
+          </div>
           <label for="i-szkola-nazwa">Nazwa szkoły jazdy</label>
           <input id="i-szkola-nazwa" autocomplete="organization" placeholder="np. OSK Kowalski">
           <label for="i-szkola-tel">Telefon kontaktowy</label>
@@ -1308,6 +1329,7 @@
       <button id="t-kursanci" type="button"><span class="ik">👤</span>Kursanci</button>
       <button id="t-miesiac" type="button"><span class="ik">📅</span>Miesiąc</button>
       <button id="t-wyklady" class="hidden" type="button"><span class="ik">📚</span>Wykłady</button>
+      <button id="t-auto" class="hidden" type="button"><span class="ik">🚗</span>Auto</button>
       <button id="t-osoby" type="button"><span class="ik">⚙️</span><span class="tx-d">Ustawienia</span><span class="tx-k">Opcje</span></button>
     </div>
 
@@ -1526,6 +1548,15 @@
 
       <div id="tab-osoby" class="hidden">
         <p id="pk-pokaz-w" class="hidden" style="margin:0 0 10px;text-align:right"><button type="button" class="stopka-link" id="pk-pokaz">🚀 Pokaż „Pierwsze kroki”</button></p>
+        <div class="card" data-zw="tryb">
+          <h2>🧭 Wersja programu</h2>
+          <div class="tryb-wyb" id="tryb-ust">
+            <button type="button" data-tryb-u="solo"><b>👤 Solo</b><span>Jeżdżę sam – prosty grafik, kursanci i auto. Ukryte: zespół, rozliczenia, zatwierdzanie.</span></button>
+            <button type="button" data-tryb-u="pelny"><b>👥 Pełna</b><span>Biuro i instruktorzy – wszystkie funkcje programu.</span></button>
+          </div>
+          <p class="hint" style="margin:0">Możesz zmienić w każdej chwili – dane zostają te same.</p>
+          <div id="m-tryb" class="msg"></div>
+        </div>
         <div class="card" data-zw="szkola">
           <h2>🏫 Nazwa szkoły</h2>
           <label for="u-nazwa">Nazwa szkoły (na górze programu, na wydrukach i obrazku grafiku)</label>
@@ -2193,7 +2224,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.87';
+  const WERSJA = '1.88';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2207,6 +2238,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
+    { v: '1.88', d: '04.12.2026', p: [
+      '👤 Wersja Solo dla szkoły jednoosobowej – właściciel jest biurem i instruktorem, prosty ekran: Grafik, Kursanci, Auto. Wybór przy zakładaniu szkoły albo w Ustawieniach → „Wersja programu”.'] },
     { v: '1.87', d: '04.12.2026', p: [
       '🔔 Powiadomienia push dla instruktorów – przypomnienie przed jazdą (5–60 min, do wyboru) i informacja o zmianach w grafiku. Przychodzą także przy zamkniętym programie.'] },
     { v: '1.86', d: '03.12.2026', p: [
@@ -2531,6 +2564,11 @@
   }
   $('kt-dolacz').onclick = () => ustawKodTryb('dolacz');
   $('kt-nowa').onclick = () => ustawKodTryb('nowa');
+  let trybNowej = 'pelny';
+  document.querySelectorAll('[data-tryb-n]').forEach(b => b.onclick = () => {
+    trybNowej = b.dataset.trybN;
+    document.querySelectorAll('[data-tryb-n]').forEach(x => x.classList.toggle('on', x === b));
+  });
   $('f-kod').onsubmit = e => {
     e.preventDefault();
     zajety($('kod-przycisk'), async () => {
@@ -2551,7 +2589,8 @@
         if (!$('i-umowa-ok').checked) { msg('m-kod', 'Zaznacz akceptację Regulaminu i Umowy powierzenia.'); return; }
         if (!kod) {   // bez kodu: zgłoszenie do aktywacji
           if (!await pytaj(`Wysłać zgłoszenie szkoły „${nazwa}”?\n\nAktywujemy ją zwykle tego samego dnia – potem wejdziesz do programu jako biuro szkoły.`, { tak: 'Wyślij zgłoszenie' })) return;
-          ({ error } = await sb.rpc('zglos_szkole', { p_nazwa: nazwa, p_imie_nazwisko: imie, p_telefon: tel, p_adres: adres, p_nip: nip }));
+          ({ error } = await sb.rpc('zglos_szkole', { p_nazwa: nazwa, p_imie_nazwisko: imie, p_telefon: tel, p_adres: adres, p_nip: nip, ...(trybNowej === 'solo' ? { p_tryb: 'solo' } : {}) }));
+          if (error && trybNowej === 'solo' && /zglos_szkole|p_tryb/.test(error.message || '')) { msg('m-kod', 'Wersja Solo nie jest jeszcze włączona w bazie (krok37). Wybierz „Mam biuro i instruktorów” albo spróbuj później.'); return; }
           if (error) { msg('m-kod', /zglos_szkole/.test(error.message || '') ? `Zgłoszenia bez kodu nie są jeszcze włączone – poproś o kod aktywacyjny: ${PROGRAM.email}${PROGRAM.telefon ? ', tel. ' + PROGRAM.telefon : ''}.` : tlumacz(error)); return; }
           try { localStorage.setItem('zgl_umowa', JSON.stringify({ nazwa, adres, nip, imie })); } catch (_) {}
           await mailDoWlasciciela(`Grafik OSK – nowe zgłoszenie: ${nazwa}`, { 'Szkoła': nazwa, 'Osoba': imie, 'Telefon': tel, email: (ja && ja.email) || '', 'Adres': adres, 'NIP': nip, 'Aktywacja': ADRES + ' → 👑 Panel właściciela → Zgłoszenia nowych szkół' });
@@ -2563,6 +2602,7 @@
         if (!error) { try { localStorage.removeItem('kod_akt'); } catch (_) {} }
         if (!error) {   // szkoła założona – od razu zapis akceptacji umowy (gdyby się nie udało, program poprosi o nią po zalogowaniu)
           await sb.rpc('akceptuj_umowe', { p_wersja: UMOWA_WERSJA, p_nazwa: nazwa, p_adres: adres, p_nip: nip, p_osoba: imie, p_urzadzenie: navigator.userAgent });
+          if (trybNowej === 'solo') await sb.rpc('ustaw_tryb_szkoly', { p_tryb: 'solo' });
         }
       }
       if (error) { msg('m-kod', /zaloz_szkole/.test(error.message || '') ? 'Zakładanie szkół nie jest jeszcze włączone (brak kroku 15 w bazie).' : tlumacz(error)); return; }
@@ -2724,7 +2764,7 @@
     if (error) { $('a-zgl').innerHTML = `<p class="hint">${/lista_zgloszen/.test(error.message || '') ? 'Uruchom w Supabase plik krok35_zgloszenia_szkol.sql.' : esc(tlumacz(error))}</p>`; return 0; }
     const czeka = data.filter(z => z.status === 'czeka'), reszta = data.filter(z => z.status !== 'czeka');
     const tel = t => t ? `<a href="tel:${esc(t.replace(/[^\d+]/g, ''))}">${esc(t)}</a>` : '—';
-    $('a-zgl').innerHTML = (czeka.length ? czeka.map(z => `<div class="a-szk"><h3><span>${esc(z.nazwa)} <span class="pill" style="background:#f59e0b;color:#fff">nowe</span></span>
+    $('a-zgl').innerHTML = (czeka.length ? czeka.map(z => `<div class="a-szk"><h3><span>${esc(z.nazwa)} <span class="pill" style="background:#f59e0b;color:#fff">nowe</span>${z.tryb === 'solo' ? ' <span class="pill">👤 Solo</span>' : ''}</span>
         <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" data-zgl-ok="${z.id}" data-nazwa="${esc(z.nazwa)}">✅ Aktywuj</button><button type="button" data-zgl-nie="${z.id}" data-nazwa="${esc(z.nazwa)}" style="color:var(--r)">❌ Odrzuć</button></span></h3>
         <p class="hint" style="margin:4px 0 0">👤 ${esc(z.imie_nazwisko || '—')} · 📞 ${tel(z.telefon)} · ✉️ <a href="mailto:${esc(z.email || '')}">${esc(z.email || '—')}</a><br>
         📍 ${esc(z.adres || '—')} · NIP ${esc(z.nip || '—')} · zgłoszono ${fmtDT(z.utworzono)}</p></div>`).join('')
@@ -2993,11 +3033,42 @@
   let zakladka = 'grafik';
   function ustawZakladke(z) {
     zakladka = z;
+    const widok = z === 'auto' ? 'osoby' : z;   // „Auto” w trybie Solo = karta Pojazdy z Ustawień
     ['grafik', 'kursanci', 'miesiac', 'wyklady', 'osoby'].forEach(n => {
       $('t-' + n).classList.toggle('on', z === n);
-      $('tab-' + n).classList.toggle('hidden', z !== n);
+      $('tab-' + n).classList.toggle('hidden', widok !== n);
     });
+    $('t-auto').classList.toggle('on', z === 'auto');
+    $('tab-osoby').classList.toggle('tylko-auto', z === 'auto');
   }
+  $('t-auto').onclick = () => {
+    ustawZakladke('auto'); pokazUstPoj();
+    const k = document.querySelector('#tab-osoby [data-zw="poj"]'); if (k) k.classList.add('zw-otw');
+  };
+  // ----- tryb Solo -----
+  const jestSolo = () => !!(profil && profil.rola === 'biuro' && profil.szkoly && profil.szkoly.tryb === 'solo');
+  const soloJeden = () => jestSolo() && instruktorzy.filter(i => i.aktywny).length <= 1;
+  function zastosujTryb() {
+    document.body.classList.toggle('tryb-solo', jestSolo());
+    document.body.classList.toggle('solo-jeden', soloJeden());
+    $('t-auto').classList.toggle('hidden', !jestSolo());
+    const sz = (profil && profil.szkoly) || {};
+    $('tryb-ust').closest('.card').classList.toggle('hidden', !('tryb' in sz));
+    document.querySelectorAll('[data-tryb-u]').forEach(b => b.classList.toggle('on', b.dataset.trybU === (sz.tryb || 'pelny')));
+    if (jestSolo() && zakladka === 'miesiac') { ustawZakladke('grafik'); ladujDzien(); }
+  }
+  document.querySelectorAll('[data-tryb-u]').forEach(b => b.onclick = () => zajety(b, async () => {
+    const t = b.dataset.trybU, sz = profil.szkoly || {};
+    if ((sz.tryb || 'pelny') === t) return;
+    const ile = instruktorzy.filter(i => i.aktywny).length;
+    const tekst = t === 'solo'
+      ? 'Przełączyć na wersję Solo?\n\nZostaniesz też instruktorem w grafiku (jeśli jeszcze nie jesteś). Ukryte zostaną: zespół, rozliczenia, zatwierdzanie zmian i rezerwacje. Dane się nie zmieniają.' + (ile > 1 ? `\n\nUwaga: masz ${ile} aktywnych instruktorów – w grafiku dalej będzie można ich wybrać.` : '')
+      : 'Przełączyć na pełną wersję?\n\nPojawią się wszystkie funkcje: zespół, rozliczenia, zatwierdzanie i rezerwacje. Dane się nie zmieniają.';
+    if (!await pytaj(tekst, { tak: t === 'solo' ? 'Przełącz na Solo' : 'Przełącz na pełną' })) return;
+    const { error } = await sb.rpc('ustaw_tryb_szkoly', { p_tryb: t });
+    if (error) { msg('m-tryb', /ustaw_tryb_szkoly/.test(error.message || '') ? 'Najpierw uruchom w Supabase plik krok37_tryb_solo.sql.' : tlumacz(error)); return; }
+    location.reload();
+  }));
   $('t-grafik').onclick = () => { ustawZakladke('grafik'); ladujDzien(); pierwszeKroki(); };
   $('t-kursanci').onclick = () => { ustawZakladke('kursanci'); ladujKursantow(); };
   $('t-osoby').onclick = () => { ustawZakladke('osoby'); ladujOsoby(); ladujInstruktorowLista(); ladujPin(); ladujKosz(); ladujHistorie(); pokazKopie(); pokazLogoUst(); pokazUstawienia(); pokazUstWyklady(); pokazUstIed(); pokazUstRez(); pokazUstPoj(); pokazUstRozl(); pokazUstOpinii(); };
@@ -4854,7 +4925,7 @@
   let gWidok = (() => { try { return localStorage.getItem('g_widok') || 'kolumny'; } catch (_) { return 'kolumny'; } })();
   const szeroko = () => window.innerWidth >= 900;
   let gSiatka = (() => { try { return localStorage.getItem('g_siatka') !== 'nie'; } catch (_) { return true; } })();
-  const trybKolumn = () => profil && profil.rola === 'biuro' && szeroko() && gWidok === 'kolumny';
+  const trybKolumn = () => profil && profil.rola === 'biuro' && szeroko() && gWidok === 'kolumny' && !soloJeden();
   let gWolne = [];
   let gKursanci = new Map();
   let gPostep = new Map();
@@ -4874,6 +4945,7 @@
     }
     wypelnijInstr();
     pokazUstawienia();
+    zastosujTryb();
     await ladujDzien();
     clearInterval(gTimer);
     gTimer = setInterval(() => {
