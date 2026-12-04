@@ -9,3 +9,10 @@ self.addEventListener('notificationclick', e => {
     if (self.clients.openWindow) return self.clients.openWindow('./');
   })());
 });
+// powiadomienia push (przychodzą także przy zamkniętym programie)
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { b: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.t || 'Grafik OSK', {
+    body: d.b || '', tag: d.tag || 'grafik', renotify: true, icon: 'icon-192.png', badge: 'icon-192.png' }));
+});
