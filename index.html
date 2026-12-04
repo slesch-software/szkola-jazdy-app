@@ -172,7 +172,7 @@
   .jazda .kto{flex:1;min-width:0}
   .jazda .kto span{font-size:13px;color:var(--m)}
   .jazda .uw-j{margin:5px 0 2px;padding:5px 9px;border-radius:8px;background:#fef9c3;border:1px solid #fde047;color:#713f12;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
-  html[data-motyw="ciemny"] .jazda .uw-j{background:#3a2e0a;border-color:#6b5412;color:#fde68a}
+  html[data-motyw="ciemny"] body .jazda .uw-j{background:#3a2e0a;border-color:#6b5412;color:#fde68a}
   .jazda{flex-wrap:wrap}
   .jazda .tele{display:flex;flex-wrap:wrap;gap:4px 16px;width:100%;padding-left:102px}
   @media(max-width:420px){.jazda .tele{padding-left:0}}
@@ -589,6 +589,10 @@
   .akt-baner button{padding:6px 12px;font-size:13px;border-radius:8px;cursor:pointer}
   .akt-baner .akt-zob{background:var(--ga);border:none;color:var(--g);font-weight:700}
   .akt-baner .akt-x{background:none;border:1px solid #4b5563;color:#e5e7eb;margin-left:auto}
+  html[data-motyw="ciemny"] body .akt-baner{background:#facc15!important;color:#b91c1c!important;font-weight:600}
+  html[data-motyw="ciemny"] body .akt-baner b{color:#7f1d1d!important}
+  html[data-motyw="ciemny"] body .akt-baner .akt-zob{background:#111827!important;color:#facc15!important}
+  html[data-motyw="ciemny"] body .akt-baner .akt-x{border-color:#b91c1c!important;color:#b91c1c!important;font-weight:600}
   .zw-nag{cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px;margin:0!important}
   .zw-nag::before{content:'▸';font-size:.9em;color:var(--m);transition:transform .15s;display:inline-block;width:1em}
   .zw-otw > .zw-nag::before{transform:rotate(90deg)}
@@ -782,7 +786,6 @@
   html[data-motyw="ciemny"] .jazda.edyt:hover{border-color:var(--gy)}
   html[data-motyw="ciemny"] .jazda .kto span{color:var(--m)}
   html[data-motyw="ciemny"] .jazda .uw-j{background:#55501a;border:1px solid #a79539;color:#f2cfb0}
-  html[data-motyw="ciemny"][data-motyw="ciemny"] .jazda .uw-j{background:#3a2e0a;border-color:#6b5412;color:#fde68a}
   html[data-motyw="ciemny"] .jazda .tele a{color:var(--gl)}
   html[data-motyw="ciemny"] .wolne{border:1px dashed var(--wr);background:var(--wb);color:var(--wt)}
   html[data-motyw="ciemny"] .wolne.edyt:hover{background:var(--wh)}
@@ -2272,7 +2275,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.93';
+  const WERSJA = '1.94';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2286,7 +2289,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.93', d: '04.12.2026', p: [
+    { v: '1.94', d: '04.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
