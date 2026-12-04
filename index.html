@@ -645,6 +645,9 @@
   .szybkie .not-btn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
   .szybkie .not-btn.on{background:#fde68a}
   .not-licz{display:inline-block;min-width:22px;padding:1px 7px;margin-left:6px;border-radius:99px;background:#dc2626;color:#fff;font-size:13px;line-height:20px}
+  .not-nag{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 8px}
+  .not-nag b{font-size:14.5px}
+  .not-nag button{width:32px;height:32px;margin:0;padding:0;border-radius:50%;border:1px solid #d1d5db;background:#fff;color:#374151;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0}
   .notatki{border:1px solid #fcd34d;background:#fffbeb;border-radius:12px;padding:10px 12px;margin:0 0 12px}
   .not-i{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #fcd34d}
   .not-i:last-child{border-bottom:none}
@@ -1029,6 +1032,7 @@
   html[data-motyw="ciemny"] .szybkie .not-btn{background:#393111;border-color:#a48b39;color:#f5bc99}
   html[data-motyw="ciemny"] .szybkie .not-btn.on{background:#7d6c26}
   html[data-motyw="ciemny"] .not-licz{background:#dc2626;color:#fff}
+  html[data-motyw="ciemny"] .not-nag button{border:1px solid #4c5056;background:#1b2128;color:#c6cdd8}
   html[data-motyw="ciemny"] .notatki{border:1px solid #a48b39;background:#393111}
   html[data-motyw="ciemny"] .not-i{border-bottom:1px dashed #a48b39}
   html[data-motyw="ciemny"] .not-i:last-child{border-bottom:none}
@@ -1415,9 +1419,9 @@
           <button type="button" data-szyb="2">Pojutrze<small></small></button>
           <button type="button" id="g-not-btn" class="not-btn hidden" aria-expanded="false">📝 Notatki<span id="g-not-licz" class="not-licz hidden"></span></button>
         </div>
-        <div id="g-notatki" class="notatki hidden" style="position:relative">
-          <button type="button" id="not-x" class="um-x" aria-label="Zamknij notatki" title="Zamknij" style="top:6px;right:6px;width:32px;height:32px;font-size:15px">✕</button>
-          <div id="not-lista" style="padding-right:38px"></div>
+        <div id="g-notatki" class="notatki hidden">
+          <div class="not-nag"><b>📝 Notatki dnia</b><button type="button" id="not-x" aria-label="Zamknij notatki" title="Zamknij">✕</button></div>
+          <div id="not-lista"></div>
           <div id="not-form" class="hidden">
             <textarea id="not-tresc" rows="2" maxlength="1000" placeholder="Co trzeba zrobić tego dnia… np. zadzwonić do WORD w sprawie terminu"></textarea>
             <label class="przel" style="margin:6px 0"><input id="not-dla" type="checkbox"><span class="suw"></span> Do zrobienia przez instruktora</label>
@@ -2278,7 +2282,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.96';
+  const WERSJA = '1.97';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2292,7 +2296,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.96', d: '04.12.2026', p: [
+    { v: '1.97', d: '04.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
