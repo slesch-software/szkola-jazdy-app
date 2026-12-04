@@ -218,6 +218,14 @@
   #tab-osoby.tylko-auto > *:not([data-zw="poj"]){display:none!important}
   .tryb-solo #g-widok,.tryb-solo #g-kolejnosc,.solo-1zakl #g-instr-pasek,.tryb-solo.solo-wlasny #g-wa{display:none!important}
   .solo-jeden label[for="j-instr"],.solo-jeden #j-instr{display:none!important}
+  .tryb-solo #g-instr-pasek{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:8px 10px 2px;margin:0 0 12px}
+  .tryb-solo #g-instr-pasek::before{content:'Czyj grafik:';display:block;font-size:12.5px;font-weight:600;color:var(--m);margin:0 0 6px 2px}
+  .tryb-solo .inst-zakl{margin:0 0 6px;flex-wrap:wrap;overflow:visible;padding-left:0}
+  .tryb-solo .inst-zakl button{padding:7px 12px;white-space:normal}
+  .tryb-solo .inst-zakl button{border:2px solid var(--b);background:#fff;color:var(--m);font-weight:600}
+  .tryb-solo .inst-zakl button.on{border-color:var(--gy);background:var(--g);color:var(--ga);box-shadow:0 0 0 3px rgba(245,196,0,.25)}
+  .solo-pom-info{display:none}
+  .tryb-solo:not(.solo-wlasny):not(.solo-1zakl) .solo-pom-info{display:block;background:#eff6ff;border:1px solid #93c5fd;border-left:5px solid #2563eb;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:14px;color:#1e3a8a}
   .pk-karta{background:#fff;border:1px solid var(--b);border-left:4px solid var(--ga);border-radius:12px;padding:12px 16px;margin:0 0 12px}
   .pk-karta > summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:16px}
   .pk-karta > summary::-webkit-details-marker{display:none}
@@ -778,6 +786,11 @@
   html[data-motyw="ciemny"] .tryb-wyb button{border:1px solid var(--b);background:#1b2128;color:var(--t)}
   html[data-motyw="ciemny"] .tryb-wyb button span{color:var(--m)}
   html[data-motyw="ciemny"] .tryb-wyb button.on{border:2px solid var(--g);background:#3a3713}
+  html[data-motyw="ciemny"] .tryb-solo #g-instr-pasek{background:#192128;border:1px solid var(--b)}
+  html[data-motyw="ciemny"] .tryb-solo #g-instr-pasek::before{color:var(--m)}
+  html[data-motyw="ciemny"] .tryb-solo .inst-zakl button{border:2px solid var(--b);background:#1b2128;color:var(--m)}
+  html[data-motyw="ciemny"] .tryb-solo .inst-zakl button.on{border-color:var(--gy);background:var(--g);color:var(--ga)}
+  html[data-motyw="ciemny"] .tryb-solo:not(.solo-wlasny):not(.solo-1zakl) .solo-pom-info{background:#102137;border:1px solid #2e5784;border-left:5px solid #2563eb;color:#9eb2ea}
   html[data-motyw="ciemny"] .pk-karta{background:#1b2128;border:1px solid var(--b);border-left:4px solid var(--ga)}
   html[data-motyw="ciemny"] .pk-karta > summary b{color:var(--t)}
   html[data-motyw="ciemny"] .pk-karta > summary span{color:var(--m)}
@@ -1359,6 +1372,7 @@
           <div class="inst-zakl" id="g-instr-zakl"></div>
           <select id="g-instr" class="hidden"></select>
         </div>
+        <div class="solo-pom-info" id="solo-pom-info"></div>
         <div class="dzien">
           <button id="g-prev" type="button" aria-label="Poprzedni dzień">‹</button>
           <label class="dz-opis" for="g-date"><b id="g-rel"></b><span id="g-data"></span>
@@ -2228,7 +2242,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.90';
+  const WERSJA = '1.91';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2242,7 +2256,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.90', d: '04.12.2026', p: [
+    { v: '1.91', d: '04.12.2026', p: [
       '👤 Solo: można dodać instruktora-pomocnika (bez konta). Jego zakładka pokazuje się w grafiku tylko w dni, gdy ma jazdy. Nowa zakładka „📊 Godziny” – kto ile wyjeździł w miesiącu, z podziałem na dni, wydruk i Excel.'] },
     { v: '1.89', d: '04.12.2026', p: [
       '👤 Wersja Solo dla szkoły jednoosobowej – właściciel jest biurem i instruktorem, prosty ekran: Grafik, Kursanci, Auto. Wybór przy zakładaniu szkoły albo w Ustawieniach → „Wersja programu”.'] },
@@ -2362,7 +2376,9 @@
     el.textContent = tekst || '';
     el.className = 'msg ' + (tekst ? typ : '');
   }
+  const BLEDY_SOLO = 'W wersji Solo możesz mieć najwyżej 2 pomocników (razem z Tobą 3 instruktorów).\n\nUkryj pomocnika, który już nie jeździ, albo przejdź na wersję Pełną (Ustawienia → „Wersja programu”), żeby dodać więcej.';
   const BLEDY_PL = [
+    [/LIMIT_SOLO/, BLEDY_SOLO],
     [/push_zapisz|push_test|push_moje/, 'Powiadomienia push nie są jeszcze uruchomione w bazie (krok36).'],
     [/PUSH_NIE_INSTR/, 'Powiadomienia działają tylko na koncie instruktora.'],
     [/PUSH_BRAK/, 'Ten telefon nie jest zapisany do powiadomień – wyłącz i włącz je ponownie.'],
@@ -2804,13 +2820,14 @@
     msg('m-admin', '');
     ladujZgloszeniaAdmin();
     $('a-wroc').classList.toggle('hidden', !profil);
-    const [sz, kd, pn, um, bl] = await Promise.all([sb.rpc('lista_szkol'), sb.rpc('lista_kodow'), sb.rpc('szkoly_z_pinem'), sb.rpc('umowy_szkol'), sb.rpc('szkoly_blokady')]);
+    const [sz, kd, pn, um, bl, tr] = await Promise.all([sb.rpc('lista_szkol'), sb.rpc('lista_kodow'), sb.rpc('szkoly_z_pinem'), sb.rpc('umowy_szkol'), sb.rpc('szkoly_blokady'), sb.rpc('tryby_szkol')]);
+    const tryby = new Map(!tr.error && tr.data ? tr.data.map(t => [String(t.id), t.tryb]) : []);
     const blokady = new Map(bl.error ? [] : (bl.data || []).map(b => [String(b.szkola_id), b.zablokowana_od]));
     const umowy = new Map(um.error ? [] : (um.data || []).map(u => [String(u.szkola_id), u]));
     const zPinem = new Set(pn.error ? [] : (pn.data || []).map(r => typeof r === 'string' ? r : Object.values(r)[0]));
     if (sz.error) { $('a-szkoly').innerHTML = `<p class="msg err" style="display:block">${esc(tlumacz(sz.error))}</p>`; }
     else $('a-szkoly').innerHTML = sz.data.map(x => `<div class="a-szk${x.aktywna ? '' : ' zabl'}">
-        <h3><span>${esc(x.nazwa)} ${x.aktywna ? '' : '<span class="pill" style="background:var(--r);color:#fff">zablokowana</span>'}</span>
+        <h3><span>${esc(x.nazwa)} ${tryby.get(String(x.id)) === 'solo' ? '<span class="pill">👤 Solo</span> ' : ''}${x.aktywna ? '' : '<span class="pill" style="background:var(--r);color:#fff">zablokowana</span>'}</span>
           <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${zPinem.has(x.id) ? `<button type="button" data-reset-pin="${x.id}" data-nazwa="${esc(x.nazwa)}">🔓 Zresetuj PIN</button>` : ''}
           <button type="button" data-blok="${x.id}" data-akt="${x.aktywna ? 1 : 0}" data-nazwa="${esc(x.nazwa)}">${x.aktywna ? '⛔ Zablokuj' : '✅ Odblokuj'}</button>
           ${x.aktywna ? '' : `<button type="button" data-usun-szk="${esc(String(x.id))}" data-nazwa="${esc(x.nazwa)}" style="color:var(--r)">🗑️ Usuń trwale dane</button>`}</span></h3>
@@ -5034,8 +5051,10 @@
     const opcje = akt.map(i => `<option value="${i.id}">${esc(i.imie_nazwisko)}</option>`).join('');
     $('g-instr').innerHTML = opcje || '<option value="">— brak instruktorów —</option>';
     if (gInstr) $('g-instr').value = gInstr;
+    const mojId = jestSolo() ? jaInstr() : null;
     $('g-instr-zakl').innerHTML = akt.map(i =>
-      `<button type="button" data-id="${i.id}" class="${i.id === gInstr ? 'on' : ''}">${esc(i.imie_nazwisko)}</button>`).join('');
+      `<button type="button" data-id="${i.id}" class="${i.id === gInstr ? 'on' : ''}">${mojId ? (i.id === mojId ? '👤 ' + esc(i.imie_nazwisko) + ' (Ty)' : '🚗 ' + esc(i.imie_nazwisko) + ' (pomocnik)') : esc(i.imie_nazwisko)}</button>`).join('');
+    if (mojId) { const g = instruktorzy.find(i => i.id === gInstr); $('solo-pom-info').innerHTML = g && gInstr !== mojId ? `🚗 Oglądasz grafik pomocnika: <b>${esc(g.imie_nazwisko)}</b>` : ''; }
     $('g-instr-zakl').querySelectorAll('button').forEach(b => b.onclick = () => {
       gInstr = b.dataset.id;
       try { localStorage.setItem('g_instr_' + profil.szkola_id, gInstr); sessionStorage.setItem('solo_wyb', '1'); } catch (_) {}
@@ -6203,7 +6222,8 @@
     box.querySelector('.zp-zamknij').onclick = () => box.remove();
   }
   $('i-dodaj').onclick = () => zajety($('i-dodaj'), async () => {
-    const n = prompt('Imię i nazwisko instruktora:');
+    if (jestSolo() && instruktorzy.filter(i => i.aktywny).length >= 3) { komunikat(BLEDY_SOLO); return; }
+    const n = prompt(jestSolo() ? 'Imię i nazwisko pomocnika:' : 'Imię i nazwisko instruktora:');
     if (!n || !n.trim()) return;
     const { data, error } = await sb.from('instruktorzy').insert({ szkola_id: profil.szkola_id, imie_nazwisko: n.trim() }).select().single();
     if (error) { msg('m-instruktorzy', tlumacz(error)); return; }
