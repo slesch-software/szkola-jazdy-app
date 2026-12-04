@@ -1818,8 +1818,9 @@
   </footer>
 
 <div id="modal-info" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="sheet">
-    <div class="tabs" style="margin-bottom:14px">
+  <div class="sheet" style="position:relative">
+    <button type="button" id="mi-x" class="um-x" aria-label="Zamknij" title="Zamknij (Esc)">✕</button>
+    <div class="tabs" style="margin-bottom:14px;margin-right:46px">
       <button id="mi-t1" class="on" type="button">✨ Co nowego</button>
       <button id="mi-t2" type="button">ℹ️ O programie</button>
     </div>
@@ -2275,7 +2276,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.94';
+  const WERSJA = '1.95';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2289,7 +2290,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.94', d: '04.12.2026', p: [
+    { v: '1.95', d: '04.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -2364,6 +2365,8 @@
   $('mi-t1').onclick = () => pokazInfo('nowosci');
   $('mi-t2').onclick = () => pokazInfo('o');
   $('mi-zamknij').onclick = () => $('modal-info').classList.add('hidden');
+  $('mi-x').onclick = () => $('modal-info').classList.add('hidden');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal-info').classList.contains('hidden') && $('modal-pytaj').classList.contains('hidden')) $('modal-info').classList.add('hidden'); });
   $('modal-info').onclick = e => { if (e.target === $('modal-info')) $('modal-info').classList.add('hidden'); };
   function banerAktualizacji() {
     let w = null; try { w = localStorage.getItem('widziana_wersja'); } catch (_) {}
