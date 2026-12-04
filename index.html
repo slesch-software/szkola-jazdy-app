@@ -218,6 +218,7 @@
   #tab-osoby.tylko-auto > *:not([data-zw="poj"]){display:none!important}
   .tryb-solo #g-widok,.tryb-solo #g-kolejnosc,.solo-1zakl #g-instr-pasek,.tryb-solo.solo-wlasny #g-wa{display:none!important}
   .solo-jeden label[for="j-instr"],.solo-jeden #j-instr{display:none!important}
+  .solo-jeden #not-dla,.solo-jeden label:has(> #not-dla),.solo-jeden #not-instr{display:none!important}
   .tryb-solo #g-instr-pasek{background:#f8fafc;border:1px solid var(--b);border-radius:12px;padding:8px 10px 2px;margin:0 0 12px}
   .tryb-solo #g-instr-pasek::before{content:'Czyj grafik:';display:block;font-size:12.5px;font-weight:600;color:var(--m);margin:0 0 6px 2px}
   .tryb-solo .inst-zakl{margin:0 0 6px;flex-wrap:wrap;overflow:visible;padding-left:0}
@@ -1414,8 +1415,9 @@
           <button type="button" data-szyb="2">Pojutrze<small></small></button>
           <button type="button" id="g-not-btn" class="not-btn hidden" aria-expanded="false">📝 Notatki<span id="g-not-licz" class="not-licz hidden"></span></button>
         </div>
-        <div id="g-notatki" class="notatki hidden">
-          <div id="not-lista"></div>
+        <div id="g-notatki" class="notatki hidden" style="position:relative">
+          <button type="button" id="not-x" class="um-x" aria-label="Zamknij notatki" title="Zamknij" style="top:6px;right:6px;width:32px;height:32px;font-size:15px">✕</button>
+          <div id="not-lista" style="padding-right:38px"></div>
           <div id="not-form" class="hidden">
             <textarea id="not-tresc" rows="2" maxlength="1000" placeholder="Co trzeba zrobić tego dnia… np. zadzwonić do WORD w sprawie terminu"></textarea>
             <label class="przel" style="margin:6px 0"><input id="not-dla" type="checkbox"><span class="suw"></span> Do zrobienia przez instruktora</label>
@@ -2276,7 +2278,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.95';
+  const WERSJA = '1.96';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2290,7 +2292,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.95', d: '04.12.2026', p: [
+    { v: '1.96', d: '04.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -5818,6 +5820,7 @@
   $('g-not-btn').onclick = () => { const otw = !$('g-notatki').classList.contains('hidden'); notOtw = !otw; rysujNotatki(); if (notOtw && notBiuro() && !gNot.some(n => n.dzien === gDzien)) $('not-tresc').focus(); };
   $('not-dla').onchange = () => { $('not-instr').classList.toggle('hidden', !$('not-dla').checked); if ($('not-dla').checked) rysujWyborInstr(); };
   $('not-anuluj').onclick = czyscFormNot;
+  $('not-x').onclick = () => { notOtw = false; czyscFormNot(); rysujNotatki(); };
   $('not-zapisz').onclick = () => zajety($('not-zapisz'), async () => {
     const t = $('not-tresc').value.trim();
     if (!t) { msg('m-not', 'Wpisz treść notatki.'); return; }
