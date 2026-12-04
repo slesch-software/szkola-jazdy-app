@@ -2272,7 +2272,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.92';
+  const WERSJA = '1.93';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2286,36 +2286,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.92', d: '04.12.2026', p: [
-      '📋 „Umów jazdy” pokazuje obok wolnych okienek listę jazd kursanta – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] },
-    { v: '1.91', d: '04.12.2026', p: [
-      '👤 Solo: można dodać instruktora-pomocnika (bez konta). Jego zakładka pokazuje się w grafiku tylko w dni, gdy ma jazdy. Nowa zakładka „📊 Godziny” – kto ile wyjeździł w miesiącu, z podziałem na dni, wydruk i Excel.'] },
-    { v: '1.89', d: '04.12.2026', p: [
-      '👤 Wersja Solo dla szkoły jednoosobowej – właściciel jest biurem i instruktorem, prosty ekran: Grafik, Kursanci, Auto. Wybór przy zakładaniu szkoły albo w Ustawieniach → „Wersja programu”.'] },
-    { v: '1.87', d: '04.12.2026', p: [
-      '🔔 Powiadomienia push dla instruktorów – przypomnienie przed jazdą (5–60 min, do wyboru) i informacja o zmianach w grafiku. Przychodzą także przy zamkniętym programie.'] },
-    { v: '1.86', d: '03.12.2026', p: [
-      '🔔 Naprawione powiadomienia o zmianie grafiku w telefonach (Android) – po włączeniu przychodzi próbne powiadomienie. Tym samym przyciskiem można je też wyłączyć.'] },
-    { v: '1.84', d: '02.12.2026', p: [
-      '📝 Uwagi do jazdy wyróżnione w grafiku – w osobnej żółtej ramce, żeby instruktor ich nie przeoczył.'] },
-    { v: '1.83', d: '30.11.2026', p: [
-      '🏫 Nowa szkoła może założyć konto bez kodu aktywacyjnego – wysyła zgłoszenie, a po aktywacji od razu wchodzi do programu.'] },
-    { v: '1.81', d: '27.11.2026', p: [
-      '✏️ Instruktorzy mogą zmieniać swoje jazdy w grafiku (Ustawienia → „Instruktorzy zmieniają grafik”). Przy każdym instruktorze biuro wybiera: zmiany zatwierdza biuro albo zmienia sam.'] },
-    { v: '1.80', d: '24.11.2026', p: [
-      '📅 „Umów jazdy” przy kursancie – wolne okienka jego instruktora na najbliższe tygodnie (do 2 miesięcy), wybór długości i rodzaju (jazda, egzamin, plac), godziny do poprawienia ręcznie i uwagi dla instruktora (np. skąd odebrać kursanta), możliwość cofnięcia. Terminy można wysłać kursantowi SMS-em lub WhatsAppem.',
-      '🖨 Wydruk wszystkich jazd kursanta – odbytych i zaplanowanych, z numeracją godzin kursu.'] },
-    { v: '1.75', d: '24.11.2026', p: ['📝 Notatki dnia w grafiku – wspólne dla biura, z odhaczaniem „zrobione”. Można je przypisać jednemu lub kilku instruktorom – wtedy widzą je w swojej aplikacji. Niezrobione sprawy z wcześniejszych dni przypominają się na dzisiejszym grafiku.'] },
-    { v: '1.74', d: '23.11.2026', p: [
-      '↕ Własna kolejność instruktorów – Ustawienia → Instruktorzy w grafiku → „Zmień kolejność” (albo skrót „↕ kolejność” w grafiku). Każda osoba ustawia ją dla siebie.',
-      '🎓 Wynik egzaminu prosto w grafiku: ✅ zdał / ❌ nie zdał – wpisuje biuro albo instruktor w swojej aplikacji. Plakietki u kursantów, nowe filtry i statystyka zdawalności w zakładce Miesiąc.',
-      '⭐ Prośba o opinię Google przez SMS lub WhatsApp dla kursantów z zakończonym kursem (link i treść ustawiasz w Ustawieniach).'] },
-    { v: '1.73', d: '23.11.2026', p: ['Wydruki bez dopisków przeglądarki na górze i na dole kartki (data, tytuł strony, adres, numer strony).'] },
-    { v: '1.72', d: '23.11.2026', p: [
-      'Grafik: zaplanowany egzamin w zielonej ramce, szeroki pasek przewijania instruktorów na górze (ze strzałkami), a automatyczne odświeżanie nie cofa już przewiniętej listy.',
-      'Kursanci i Miesiąc na komputerze na całą szerokość – przyciski nie wychodzą poza ramkę.'] },
-    { v: '1.70', d: '22.11.2026', p: [
-      'Regulamin i umowa powierzenia danych (RODO) do zaakceptowania w programie przez biuro – link „Regulamin” na dole strony.'] }
+    { v: '1.93', d: '04.12.2026', p: [
+      '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
 
@@ -3099,7 +3071,42 @@
     });
     $('t-auto').classList.toggle('on', z === 'auto');
     $('tab-osoby').classList.toggle('tylko-auto', z === 'auto');
+    if (!histNav && !(history.state && history.state.zak === z && !history.state.modal)) { try { history.pushState({ zak: z }, ''); } catch (_) {} }
   }
+  // ----- przycisk „Wstecz” w przeglądarce: zamyka otwarte okno albo wraca do poprzedniej zakładki -----
+  let histNav = false, pomijajPop = 0, oczekZamk = 0;
+  const MODALE = [...document.querySelectorAll('.modal')];
+  const otwarteMod = () => MODALE.filter(m => !m.classList.contains('hidden'));
+  let ileMod = 0;
+  function gornyModal() {
+    const o = otwarteMod(); if (!o.length) return null;
+    return o.sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+  }
+  function zamknijModal(m) {
+    if (m.id === 'modal-pytaj') { const n = $('mq-nie'); (n && n.offsetParent ? n : $('mq-tak')).click(); return; }
+    for (const sel of ['.um-x', '[id$="-x"]', '[id$="-zamknij"]', '[id$="-anuluj"]']) {
+      const b = [...m.querySelectorAll(sel)].find(x => x.offsetParent !== null);
+      if (b) { b.click(); return; }
+    }
+    m.classList.add('hidden');
+  }
+  new MutationObserver(() => {
+    const n = otwarteMod().length;
+    if (n > ileMod) { for (let k = ileMod; k < n; k++) { try { history.pushState({ zak: zakladka, modal: true }, ''); } catch (_) {} } }
+    else if (n < ileMod) {
+      let ile = ileMod - n;
+      const z = Math.min(ile, oczekZamk); oczekZamk -= z; ile -= z;          // zamknięte „Wstecz” – historia już cofnięta
+      if (ile > 0 && history.state && history.state.modal) { pomijajPop++; history.go(-ile); }   // zamknięte przyciskiem – usuń wpis z historii
+    }
+    ileMod = n;
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('popstate', e => {
+    if (pomijajPop > 0) { pomijajPop--; return; }
+    const m = gornyModal();
+    if (m) { oczekZamk++; zamknijModal(m); return; }
+    const z = e.state && e.state.zak;
+    if (z && z !== zakladka && profil && profil.rola === 'biuro' && $('t-' + z)) { histNav = true; try { $('t-' + z).click(); } finally { histNav = false; } }
+  });
   $('t-auto').onclick = () => {
     ustawZakladke('auto'); pokazUstPoj();
     const k = document.querySelector('#tab-osoby [data-zw="poj"]'); if (k) k.classList.add('zw-otw');
@@ -5015,6 +5022,7 @@
     wypelnijInstr();
     pokazUstawienia();
     zastosujTryb();
+    try { if (!history.state || !history.state.zak) history.replaceState({ zak: zakladka || 'grafik' }, ''); } catch (_) {}
     await ladujDzien();
     clearInterval(gTimer);
     gTimer = setInterval(() => {
