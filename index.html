@@ -2282,7 +2282,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.00';
+  const WERSJA = '2.01';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2296,7 +2296,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.00', d: '05.12.2026', p: [
+    { v: '2.01', d: '05.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -6972,7 +6972,7 @@
     if (PUSH_MOZNA && pushKlucz === null) { const r = await sb.rpc('push_klucz_publiczny'); pushKlucz = r.error ? '' : (r.data || ''); }
     $('push-info').textContent = jestIOS && !naEkranie ? 'iPhone: żeby powiadomienia przychodziły, dodaj program do ekranu początkowego (Udostępnij → Do ekranu początkowego) i otwieraj go z ikony.' : '';
     if (!trybPush()) { $('push-ust').classList.add('hidden'); napisPowiad(); return; }
-    const s = Notification.permission === 'granted' ? await pushSub() : null;
+    const s = Notification.permission !== 'denied' ? await pushSub() : null;   // w aplikacji (TWA) Notification.permission bywa chwilowo 'default' mimo zgody
     let m = null;
     if (s) {
       const r = await sb.rpc('push_moje', { p_endpoint: s.endpoint });
