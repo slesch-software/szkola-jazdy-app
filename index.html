@@ -2282,7 +2282,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.99';
+  const WERSJA = '2.00';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2296,7 +2296,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.99', d: '05.12.2026', p: [
+    { v: '2.00', d: '05.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -6989,15 +6989,19 @@
     if (m) { $('push-przed').value = String(m.przed_min); $('push-zm').checked = !!m.zmiany; }
     $('i-powiad').textContent = Notification.permission === 'denied' ? '🔕 Powiadomienia zablokowane w przeglądarce'
       : pushWlaczone ? '🔔 Powiadomienia włączone – kliknij, aby wyłączyć' : '🔕 Powiadomienia wyłączone – kliknij, aby włączyć';
-    zwInfo('powiad', Notification.permission === 'denied' ? 'zablokowane' : pushWlaczone ? ($('push-przed').value !== '0' ? `włączone · ${$('push-przed').value} min przed` : 'włączone') : 'wyłączone');
+    zwInfo('powiad', Notification.permission === 'denied' ? 'zablokowane' : pushWlaczone ? opisPrzyp() : 'wyłączone');
     if (pushWlaczone && !$('push-info').textContent) $('push-info').textContent = 'Przychodzą także wtedy, gdy program jest zamknięty.';
+  }
+  function opisPrzyp() {
+    const m = +$('push-przed').value;
+    return !m ? 'włączone, bez przypomnień' : `przypomni ${m === 60 ? '1 godz.' : m + ' min'} przed jazdą`;
   }
   async function zapiszUstPush() {
     const s = await pushSub(); if (!s) return stanPush();
     const j = s.toJSON();
     const { error } = await sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_przed: +$('push-przed').value, p_zmiany: $('push-zm').checked });
     msg('m-push', error ? tlumacz(error) : 'Zapisano.', error ? '' : 'ok');
-    if (!error) zwInfo('powiad', $('push-przed').value !== '0' ? `włączone · ${$('push-przed').value} min przed` : 'włączone');
+    if (!error) zwInfo('powiad', opisPrzyp());
   }
   $('push-przed').onchange = zapiszUstPush;
   $('push-zm').onchange = zapiszUstPush;
