@@ -1494,6 +1494,7 @@
           <select id="push-przed"><option value="0">wyłączone</option><option value="5">5 min przed</option><option value="10">10 min przed</option><option value="15">15 min przed</option><option value="30">30 min przed</option><option value="60">1 godz. przed</option></select>
           <label class="przel" style="margin-top:10px"><input id="push-zm" type="checkbox"><span class="suw"></span> Zmiany w moim grafiku (dziś i jutro)</label>
           <button id="push-test" class="btn2" type="button" style="margin-top:10px">Wyślij próbne powiadomienie</button>
+          <button id="push-bat" class="btn2 hidden" type="button" style="margin-top:10px">🔋 Ustaw baterię „bez ograniczeń”</button>
         </div>
         <p class="hint" id="push-info" style="margin:8px 0 0"></p>
         <div id="m-push" class="msg"></div>
@@ -2282,7 +2283,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.01';
+  const WERSJA = '2.02';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2296,7 +2297,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.01', d: '05.12.2026', p: [
+    { v: '2.02', d: '05.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -6960,26 +6961,39 @@
   }
   const POWIAD_ZABLOK = 'Powiadomienia są zablokowane dla tej strony.\n\nTelefon (Chrome): kliknij ikonkę obok adresu (kłódka lub suwaki) → Uprawnienia → Powiadomienia → Zezwól.\nJeśli program jest dodany do ekranu głównego: przytrzymaj jego ikonę → Informacje o aplikacji → Powiadomienia → włącz.\n\nPotem kliknij ten przycisk jeszcze raz.';
   // ----- powiadomienia push (Web Push przez funkcję „push” w Supabase) -----
-  const PUSH_MOZNA = 'serviceWorker' in navigator && 'PushManager' in window && location.protocol === 'https:';
+  // aplikacja Android „Mój grafik jazd” (WebView + Firebase) – most window.GrafikOSKApp; telefon zapisany jako endpoint „fcm:<token>”
+  const APKA = (() => { try { return window.GrafikOSKApp && typeof window.GrafikOSKApp.tokenFCM === 'function' ? window.GrafikOSKApp : null; } catch (_) { return null; } })();
+  const PUSH_MOZNA = !!APKA || ('serviceWorker' in navigator && 'PushManager' in window && location.protocol === 'https:');
   let pushKlucz = null, pushWlaczone = false;
   const u8z64 = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)); return Uint8Array.from(s, c => c.charCodeAt(0)); };
   const jestIOS = /iPhone|iPad|iPod/.test(navigator.userAgent), naEkranie = window.matchMedia && matchMedia('(display-mode: standalone)').matches;
+  const zgodaPush = () => { try { return APKA ? String(APKA.zgodaPowiadomien() || 'default') : ('Notification' in window ? Notification.permission : 'default'); } catch (_) { return 'default'; } };
+  const tokenApki = () => { try { return String(APKA.tokenFCM() || ''); } catch (_) { return ''; } };
   async function rejSW() { try { return swReg || (await navigator.serviceWorker.getRegistration()) || null; } catch (_) { return null; } }
-  async function pushSub() { const r = await rejSW(); try { return r ? await r.pushManager.getSubscription() : null; } catch (_) { return null; } }
-  const trybPush = () => PUSH_MOZNA && !!pushKlucz;
+  // zapis telefonu: { endpoint, p256dh, auth, wypisz() }
+  async function pushSub() {
+    if (APKA) { const t = tokenApki(); return t && zgodaPush() === 'granted' ? { endpoint: 'fcm:' + t, p256dh: '', auth: '', wypisz: async () => {} } : null; }
+    const r = await rejSW();
+    try { const s = r ? await r.pushManager.getSubscription() : null; if (!s) return null; const j = s.toJSON();
+      return { endpoint: s.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, wypisz: () => s.unsubscribe() }; } catch (_) { return null; }
+  }
+  const zapiszSub = (s, przed, zm) => sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth, p_przed: przed, p_zmiany: zm });
+  const trybPush = () => APKA ? true : PUSH_MOZNA && !!pushKlucz;
+  const POWIAD_ZABLOK_APKA = 'Powiadomienia są wyłączone dla aplikacji „Mój grafik jazd”.\n\nZa chwilę otworzą się jej ustawienia – włącz tam powiadomienia, wróć do aplikacji i kliknij ten przycisk jeszcze raz.';
   async function stanPush() {
     if (!profil || profil.rola === 'biuro') return;
-    if (PUSH_MOZNA && pushKlucz === null) { const r = await sb.rpc('push_klucz_publiczny'); pushKlucz = r.error ? '' : (r.data || ''); }
-    $('push-info').textContent = jestIOS && !naEkranie ? 'iPhone: żeby powiadomienia przychodziły, dodaj program do ekranu początkowego (Udostępnij → Do ekranu początkowego) i otwieraj go z ikony.' : '';
+    if (!APKA && PUSH_MOZNA && pushKlucz === null) { const r = await sb.rpc('push_klucz_publiczny'); pushKlucz = r.error ? '' : (r.data || ''); }
+    $('push-info').textContent = !APKA && jestIOS && !naEkranie ? 'iPhone: żeby powiadomienia przychodziły, dodaj program do ekranu początkowego (Udostępnij → Do ekranu początkowego) i otwieraj go z ikony.' : '';
+    $('push-bat').classList.toggle('hidden', !APKA);
     if (!trybPush()) { $('push-ust').classList.add('hidden'); napisPowiad(); return; }
-    const s = Notification.permission !== 'denied' ? await pushSub() : null;   // w aplikacji (TWA) Notification.permission bywa chwilowo 'default' mimo zgody
+    const zg = zgodaPush();
+    const s = zg !== 'denied' ? await pushSub() : null;   // w aplikacji (TWA) Notification.permission bywa chwilowo 'default' mimo zgody
     let m = null;
     if (s) {
       const r = await sb.rpc('push_moje', { p_endpoint: s.endpoint });
       m = !r.error && r.data && r.data[0];
-      if (!m && !powiadWyl()) {   // telefon zapisany w przeglądarce, ale nie w bazie – zapisz ponownie
-        const j = s.toJSON();
-        const z = await sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_przed: 10, p_zmiany: true });
+      if (!m && !powiadWyl()) {   // telefon zapisany w przeglądarce/aplikacji, ale nie w bazie – zapisz ponownie
+        const z = await zapiszSub(s, 10, true);
         if (!z.error) m = { przed_min: 10, zmiany: true };
       }
     }
@@ -6987,10 +7001,13 @@
     try { localStorage.setItem('push_on', pushWlaczone ? '1' : '0'); } catch (_) {}
     $('push-ust').classList.toggle('hidden', !pushWlaczone);
     if (m) { $('push-przed').value = String(m.przed_min); $('push-zm').checked = !!m.zmiany; }
-    $('i-powiad').textContent = Notification.permission === 'denied' ? '🔕 Powiadomienia zablokowane w przeglądarce'
+    const blok = zg === 'denied';
+    $('i-powiad').textContent = blok ? (APKA ? '🔕 Powiadomienia wyłączone w telefonie – kliknij' : '🔕 Powiadomienia zablokowane w przeglądarce')
       : pushWlaczone ? '🔔 Powiadomienia włączone – kliknij, aby wyłączyć' : '🔕 Powiadomienia wyłączone – kliknij, aby włączyć';
-    zwInfo('powiad', Notification.permission === 'denied' ? 'zablokowane' : pushWlaczone ? opisPrzyp() : 'wyłączone');
-    if (pushWlaczone && !$('push-info').textContent) $('push-info').textContent = 'Przychodzą także wtedy, gdy program jest zamknięty.';
+    zwInfo('powiad', blok ? 'zablokowane' : pushWlaczone ? opisPrzyp() : 'wyłączone');
+    if (pushWlaczone && !$('push-info').textContent) $('push-info').textContent = APKA
+      ? 'Przychodzą także wtedy, gdy aplikacja jest zamknięta. Żeby przypomnienia przychodziły punktualnie, ustaw baterię „bez ograniczeń”.'
+      : 'Przychodzą także wtedy, gdy program jest zamknięty.';
   }
   function opisPrzyp() {
     const m = +$('push-przed').value;
@@ -6998,8 +7015,7 @@
   }
   async function zapiszUstPush() {
     const s = await pushSub(); if (!s) return stanPush();
-    const j = s.toJSON();
-    const { error } = await sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_przed: +$('push-przed').value, p_zmiany: $('push-zm').checked });
+    const { error } = await zapiszSub(s, +$('push-przed').value, $('push-zm').checked);
     msg('m-push', error ? tlumacz(error) : 'Zapisano.', error ? '' : 'ok');
     if (!error) zwInfo('powiad', opisPrzyp());
   }
@@ -7010,30 +7026,74 @@
     const { error } = await sb.rpc('push_test', { p_endpoint: s.endpoint });
     msg('m-push', error ? tlumacz(error) : 'Wysłano – powiadomienie przyjdzie w ciągu minuty. Możesz zamknąć program i poczekać.', error ? '' : 'ok');
   });
+  $('push-bat').onclick = () => { try { APKA && APKA.ustawieniaBaterii(); } catch (_) {} };
+  // aplikacja: odpowiedź na prośbę o zgodę i nowy token telefonu
+  let czekaZgoda = null;
+  window.grafikAppZgoda = st => { if (czekaZgoda) { const f = czekaZgoda; czekaZgoda = null; f(String(st)); } };
+  function zgodaApki() {
+    const z = zgodaPush();
+    if (z === 'granted' || z === 'denied') return Promise.resolve(z);
+    return new Promise(ok => {
+      czekaZgoda = ok;
+      try { APKA.popros(); } catch (_) { czekaZgoda = null; ok('default'); return; }
+      setTimeout(() => { if (czekaZgoda === ok) { czekaZgoda = null; ok(zgodaPush()); } }, 60000);
+    });
+  }
+  async function czekajNaToken() {
+    for (let i = 0; i < 20; i++) { const t = tokenApki(); if (t) return t; await new Promise(r => setTimeout(r, 500)); }
+    return '';
+  }
+  window.grafikAppToken = async t => {
+    if (!APKA || !t) return;
+    let stary = null; try { stary = localStorage.getItem('fcm_tok'); localStorage.setItem('fcm_tok', t); } catch (_) {}
+    if (!stary || stary === t || !profil || profil.rola === 'biuro') return;
+    const r = await sb.rpc('push_moje', { p_endpoint: 'fcm:' + stary });   // token się zmienił – przenieś ustawienia na nowy
+    const m = !r.error && r.data && r.data[0];
+    if (!m) return;
+    await zapiszSub({ endpoint: 'fcm:' + t, p256dh: '', auth: '' }, m.przed_min, m.zmiany);
+    await sb.rpc('push_usun', { p_endpoint: 'fcm:' + stary });
+  };
   async function przelaczPush() {
-    if (Notification.permission === 'denied') { komunikat(POWIAD_ZABLOK); return; }
+    if (zgodaPush() === 'denied') {
+      if (APKA) { await komunikat(POWIAD_ZABLOK_APKA); try { APKA.ustawieniaPowiadomien(); } catch (_) {} return; }
+      komunikat(POWIAD_ZABLOK); return;
+    }
     if (pushWlaczone) {
       const s = await pushSub();
-      if (s) { await sb.rpc('push_usun', { p_endpoint: s.endpoint }); try { await s.unsubscribe(); } catch (_) {} }
+      if (s) { await sb.rpc('push_usun', { p_endpoint: s.endpoint }); try { await s.wypisz(); } catch (_) {} }
       try { localStorage.setItem('powiad_wyl', '1'); } catch (_) {}
       await stanPush(); msg('m-push', '');
       komunikat('Powiadomienia wyłączone na tym telefonie. Możesz je włączyć tym samym przyciskiem.');
       return;
     }
-    const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
-    if (p !== 'granted') { await stanPush(); komunikat(p === 'denied' ? POWIAD_ZABLOK : 'Powiadomienia nie zostały włączone.'); return; }
-    const reg = await rejSW();
-    if (!reg) { komunikat('Odśwież stronę i spróbuj jeszcze raz.'); return; }
     let s;
-    try { s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8z64(pushKlucz) }); }
-    catch (e) { komunikat('Telefon nie pozwolił zapisać się do powiadomień (' + (e.message || e) + '). Odśwież stronę i spróbuj ponownie.'); return; }
-    const j = s.toJSON();
-    const { error } = await sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_przed: 10, p_zmiany: true });
+    if (APKA) {
+      const p = await zgodaApki();
+      if (p !== 'granted') {
+        await stanPush();
+        if (p === 'denied') { await komunikat(POWIAD_ZABLOK_APKA); try { APKA.ustawieniaPowiadomien(); } catch (_) {} }
+        else komunikat('Powiadomienia nie zostały włączone.');
+        return;
+      }
+      const t = await czekajNaToken();
+      if (!t) { komunikat('Telefon nie połączył się jeszcze z usługą powiadomień. Sprawdź internet, zamknij i otwórz aplikację, potem spróbuj ponownie.'); return; }
+      try { localStorage.setItem('fcm_tok', t); } catch (_) {}
+      s = { endpoint: 'fcm:' + t, p256dh: '', auth: '' };
+    } else {
+      const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (p !== 'granted') { await stanPush(); komunikat(p === 'denied' ? POWIAD_ZABLOK : 'Powiadomienia nie zostały włączone.'); return; }
+      const reg = await rejSW();
+      if (!reg) { komunikat('Odśwież stronę i spróbuj jeszcze raz.'); return; }
+      try { const ps = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8z64(pushKlucz) });
+        const j = ps.toJSON(); s = { endpoint: ps.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }; }
+      catch (e) { komunikat('Telefon nie pozwolił zapisać się do powiadomień (' + (e.message || e) + '). Odśwież stronę i spróbuj ponownie.'); return; }
+    }
+    const { error } = await zapiszSub(s, 10, true);
     if (error) { komunikat(tlumacz(error)); return; }
     try { localStorage.removeItem('powiad_wyl'); } catch (_) {}
     await sb.rpc('push_test', { p_endpoint: s.endpoint });
     await stanPush();
-    komunikat('Powiadomienia włączone ✅\n\nW ciągu minuty przyjdzie próbne powiadomienie. Przychodzą także wtedy, gdy program jest zamknięty.\n\nPoniżej przycisku ustawisz, ile minut przed jazdą ma przyjść przypomnienie.');
+    komunikat('Powiadomienia włączone ✅\n\nW ciągu minuty przyjdzie próbne powiadomienie. Przychodzą także wtedy, gdy ' + (APKA ? 'aplikacja jest zamknięta' : 'program jest zamknięty') + '.\n\nPoniżej przycisku ustawisz, ile minut przed jazdą ma przyjść przypomnienie.');
   }
   $('i-powiad').onclick = async () => {
     if (trybPush()) return zajety($('i-powiad'), przelaczPush);
