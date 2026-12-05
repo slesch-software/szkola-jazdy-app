@@ -1486,8 +1486,8 @@
         </div>
         <div id="mr-lista" style="margin-top:10px"></div>
       </div>
-      <div class="card" id="push-karta">
-        <h2>🔔 Powiadomienia</h2>
+      <div class="card" id="push-karta" data-zw="powiad">
+        <h2>🔔 Ustawienia powiadomień</h2>
         <button id="i-powiad" class="btn2" type="button" style="margin:0">🔔 Włącz powiadomienia o zmianach</button>
         <div id="push-ust" class="hidden" style="margin-top:10px">
           <label for="push-przed">Przypomnienie przed jazdą</label>
@@ -2282,7 +2282,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '1.98';
+  const WERSJA = '1.99';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2296,7 +2296,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '1.98', d: '05.12.2026', p: [
+    { v: '1.99', d: '05.12.2026', p: [
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
   ];
   // ======================
@@ -6943,6 +6943,7 @@
   const powiadWyl = () => { try { return localStorage.getItem('powiad_wyl') === '1'; } catch (_) { return false; } };
   function napisPowiad() {
     const b = $('i-powiad');
+    setTimeout(() => zwInfo('powiad', !('Notification' in window) ? '' : Notification.permission === 'denied' ? 'zablokowane' : Notification.permission === 'granted' && !powiadWyl() ? 'włączone' : 'wyłączone'), 0);
     if (!('Notification' in window)) { b.textContent = '🔔 Włącz powiadomienia o zmianach'; return; }
     if (Notification.permission === 'denied') b.textContent = '🔕 Powiadomienia zablokowane w przeglądarce';
     else if (Notification.permission === 'granted' && !powiadWyl()) b.textContent = '🔔 Powiadomienia włączone – kliknij, aby wyłączyć';
@@ -6988,6 +6989,7 @@
     if (m) { $('push-przed').value = String(m.przed_min); $('push-zm').checked = !!m.zmiany; }
     $('i-powiad').textContent = Notification.permission === 'denied' ? '🔕 Powiadomienia zablokowane w przeglądarce'
       : pushWlaczone ? '🔔 Powiadomienia włączone – kliknij, aby wyłączyć' : '🔕 Powiadomienia wyłączone – kliknij, aby włączyć';
+    zwInfo('powiad', Notification.permission === 'denied' ? 'zablokowane' : pushWlaczone ? ($('push-przed').value !== '0' ? `włączone · ${$('push-przed').value} min przed` : 'włączone') : 'wyłączone');
     if (pushWlaczone && !$('push-info').textContent) $('push-info').textContent = 'Przychodzą także wtedy, gdy program jest zamknięty.';
   }
   async function zapiszUstPush() {
@@ -6995,6 +6997,7 @@
     const j = s.toJSON();
     const { error } = await sb.rpc('push_zapisz', { p_endpoint: s.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_przed: +$('push-przed').value, p_zmiany: $('push-zm').checked });
     msg('m-push', error ? tlumacz(error) : 'Zapisano.', error ? '' : 'ok');
+    if (!error) zwInfo('powiad', $('push-przed').value !== '0' ? `włączone · ${$('push-przed').value} min przed` : 'włączone');
   }
   $('push-przed').onchange = zapiszUstPush;
   $('push-zm').onchange = zapiszUstPush;
