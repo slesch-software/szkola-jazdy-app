@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "pl.grafikosk.instruktor",
+        "sha256_cert_fingerprints": ["ED:7D:B5:78:CD:17:7D:CB:F6:14:AB:E7:86:19:31:62:77:9D:1D:E2:7D:0C:FC:A0:CF:89:E9:47:86:9E:9A:B1"]
+      }
+    }]
