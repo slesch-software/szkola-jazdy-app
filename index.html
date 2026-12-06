@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ===== SEO ===== -->
 <title>Grafik OSK – program dla szkoły jazdy: grafik jazd, kursanci, instruktorzy</title>
-<meta name="description" content="Program online dla szkół jazdy (OSK): grafik jazd, rejestr kursantów ze skanem PKK, aplikacja dla instruktorów, rezerwacje jazd przez kursantów, egzaminy WORD, SMS i WhatsApp. Działa w przeglądarce, na telefonie i na zegarku Garmin.">
+<meta name="description" content="Program online dla szkół jazdy (OSK) i instruktorów jeżdżących samodzielnie: grafik jazd, rejestr kursantów ze skanem PKK, aplikacja dla instruktorów, powiadomienia przed jazdą na telefon i zegarek Garmin. Wersja Solo od 27,99 zł/mies., pełna od 39 zł/mies. 30 dni za darmo.">
 <link rel="canonical" href="https://grafikosk.pl/">
 <meta name="robots" content="index, follow">
 <meta name="author" content="Slesch – Beniamin Dziura">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Grafik OSK">
 <meta property="og:url" content="https://grafikosk.pl/">
 <meta property="og:title" content="Grafik OSK – program dla szkoły jazdy">
-<meta property="og:description" content="Grafik jazd, kursanci, instruktorzy i rezerwacje w jednym programie. Biuro na komputerze, instruktor i kursant na telefonie.">
+<meta property="og:description" content="Grafik jazd i kursanci dla szkoły jazdy i instruktora, który jeździ sam. Powiadomienia przed jazdą na telefon i zegarek. Solo od 27,99 zł/mies., 30 dni za darmo.">
 <meta property="og:image" content="https://grafikosk.pl/img/og-grafikosk.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -454,6 +454,34 @@
   .ls-cena span{color:var(--m);font-size:14px}
   .ls-cena.ls-wyr{border:2px solid var(--gy)}
   .ls-kwota{font-size:30px;font-weight:800;margin-top:8px}.ls-kwota small{font-size:14px;font-weight:500;color:var(--m)}
+  .ls-nowosc{display:inline-block;background:#fef3c7;color:#713f12;border:1px solid #fcd34d;border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none;margin-bottom:14px}
+  .ls-pakiety{display:grid;grid-template-columns:1fr;gap:16px;max-width:900px;margin:0 auto}
+  @media(min-width:760px){.ls-pakiety{grid-template-columns:1fr 1fr}}
+  .ls-pakiet{background:#fff;border:1px solid var(--b);border-radius:16px;padding:22px;display:flex;flex-direction:column;position:relative}
+  .ls-pakiet.ls-wyr{border:2px solid var(--gy);box-shadow:0 10px 30px rgba(234,179,8,.18)}
+  .ls-pak-znak{position:absolute;top:-12px;left:22px;background:var(--gy);color:#1f2937;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+  .ls-pakiet h3{margin:4px 0 2px;font-size:22px}
+  .ls-pak-dla{margin:0 0 6px;color:var(--m);font-size:14.5px}
+  .ls-pakiet .ls-kwota{font-size:34px}
+  .ls-rok{margin:4px 0 12px;font-size:14px;color:#3b444c;line-height:1.45}.ls-rok span{color:var(--m)}
+  .ls-pakiet ul{margin:0 0 18px;padding:0;list-style:none;flex:1}
+  .ls-pakiet li{padding:5px 0 5px 26px;position:relative;font-size:15px;line-height:1.4;color:#2b333a}
+  .ls-pakiet li::before{content:'✓';position:absolute;left:4px;top:4px;color:#16a34a;font-weight:800}
+  .ls-pakiet .ls-btn{text-align:center}
+  .ls-btn-jasny{background:#fff;color:#1f2937;border:2px solid #1f2937}
+  .ls-ceny-dop{text-align:center;color:var(--m);font-size:14px;max-width:700px;margin:14px auto 0;line-height:1.5}
+  .ls-powiad{display:grid;grid-template-columns:1fr;gap:24px;align-items:center;background:#1f2937;color:#f3f4f6;border-radius:18px;padding:24px}
+  @media(min-width:760px){.ls-powiad{grid-template-columns:1.1fr 1fr;padding:32px 36px}}
+  .ls-powiad h2{text-align:left;color:#fff;margin-bottom:10px}
+  .ls-powiad p,.ls-powiad li{color:#d1d5db;line-height:1.55;font-size:16px}.ls-powiad b{color:#fff}
+  .ls-powiad ul{padding-left:20px;margin:0 0 12px}
+  .ls-apka{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35);border-radius:12px;padding:12px 14px;font-size:15px!important}
+  .ls-powiad-wiz{display:flex;flex-direction:column;gap:10px;align-items:center}
+  .ls-pow{display:flex;gap:12px;align-items:center;background:#2d3743;border-radius:18px;padding:12px 16px;width:100%;max-width:340px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .ls-pow img{width:40px;height:40px;border-radius:12px;flex:0 0 40px}
+  .ls-pow div{display:flex;flex-direction:column;font-size:14px;color:#d1d5db;line-height:1.35}.ls-pow b{font-size:15px}
+  .ls-zeg{width:170px;height:170px;border-radius:50%;background:#000;border:12px solid #374151;box-shadow:0 0 0 4px #111827,0 10px 25px rgba(0,0,0,.35);display:grid;place-items:center;text-align:center;margin-top:6px}
+  .ls-zeg div{display:flex;flex-direction:column;gap:3px;color:#e5e7eb;font-size:13px}.ls-zeg small{color:#facc15;font-weight:700}.ls-zeg b{font-size:15px}
   .ls-faq{max-width:760px;margin:0 auto}
   .ls-faq details{background:#fff;border:1px solid var(--b);border-radius:10px;padding:12px 16px;margin-bottom:8px}
   .ls-faq summary{cursor:pointer;font-weight:600}.ls-faq p{margin:8px 0 0;color:#4a545d;line-height:1.5}
@@ -938,6 +966,27 @@
   html[data-motyw="ciemny"] .ls-cena span{color:var(--m)}
   html[data-motyw="ciemny"] .ls-cena.ls-wyr{border:2px solid var(--gy)}
   html[data-motyw="ciemny"] .ls-kwota small{color:var(--m)}
+  html[data-motyw="ciemny"] .ls-nowosc{background:#524719;color:#f2cfb0;border:1px solid #a48b39}
+  html[data-motyw="ciemny"] .ls-pakiet{background:#1b2128;border:1px solid var(--b)}
+  html[data-motyw="ciemny"] .ls-pakiet.ls-wyr{border:2px solid var(--gy)}
+  html[data-motyw="ciemny"] .ls-pak-znak{background:var(--gy);color:#d9e0e9}
+  html[data-motyw="ciemny"] .ls-pak-dla{color:var(--m)}
+  html[data-motyw="ciemny"] .ls-rok{color:#bec6cd}
+  html[data-motyw="ciemny"] .ls-rok span{color:var(--m)}
+  html[data-motyw="ciemny"] .ls-pakiet li{color:#ced4da}
+  html[data-motyw="ciemny"] .ls-pakiet li::before{color:#8df0b1}
+  html[data-motyw="ciemny"] .ls-btn-jasny{background:#1b2128;color:#d9e0e9;border:2px solid #1f2937}
+  html[data-motyw="ciemny"] .ls-ceny-dop{color:var(--m)}
+  html[data-motyw="ciemny"] .ls-powiad{background:#1f2937;color:#f3f4f6}
+  html[data-motyw="ciemny"] .ls-powiad h2{color:#fff}
+  html[data-motyw="ciemny"] .ls-powiad p,html[data-motyw="ciemny"] .ls-powiad li{color:#d1d5db}
+  html[data-motyw="ciemny"] .ls-powiad b{color:#fff}
+  html[data-motyw="ciemny"] .ls-apka{background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.35)}
+  html[data-motyw="ciemny"] .ls-pow{background:#2d3743}
+  html[data-motyw="ciemny"] .ls-pow div{color:#d1d5db}
+  html[data-motyw="ciemny"] .ls-zeg{background:#000;border:12px solid #374151}
+  html[data-motyw="ciemny"] .ls-zeg div{color:#e5e7eb}
+  html[data-motyw="ciemny"] .ls-zeg small{color:#f3d768}
   html[data-motyw="ciemny"] .ls-faq details{background:#1b2128;border:1px solid var(--b)}
   html[data-motyw="ciemny"] .ls-faq p{color:#b0b8c0}
   html[data-motyw="ciemny"] .ls-krok{background:#1b2128;border:1px solid var(--b)}
@@ -1093,16 +1142,78 @@
     </div>
     <section class="ls-hero">
       <div class="ls-hero-txt">
-        <h1>Grafik jazd i rejestr kursantów dla szkoły jazdy</h1>
-        <p>Jeden program dla biura, instruktorów i kursantów. Działa w przeglądarce – na komputerze w biurze i na telefonie instruktora. Bez instalowania, bez papierowych grafików i wiecznego dzwonienia.</p>
+        <a class="ls-nowosc" href="#ls-cennik">🆕 Wersja Solo – dla instruktora z własną szkołą, <b>od 27,99 zł / mies.</b></a>
+        <h1>Grafik jazd i kursanci – dla szkoły jazdy i&nbsp;instruktora, który jeździ sam</h1>
+        <p>Jeden program dla biura, instruktorów i kursantów. Na komputerze, na telefonie i&nbsp;na zegarku Garmin. Przypomni o&nbsp;jeździe 10&nbsp;minut wcześniej i&nbsp;da znać, gdy zmieni się grafik.</p>
         <div class="ls-cta">
           <a class="ls-btn" id="ls-proba" href="#">Wypróbuj 30 dni za darmo</a>
           <button type="button" class="ls-btn2" data-do-logowania>Mam konto – zaloguj</button>
         </div>
-        <ul class="ls-atuty"><li>Start w kilka minut</li><li>30 dni za darmo</li><li>Bez instalacji</li></ul>
+        <ul class="ls-atuty"><li>30 dni za darmo</li><li>Bez instalacji</li><li>Powiadomienia na telefon i zegarek</li></ul>
         <p class="ls-male">Pomoc we wdrożeniu i przeniesieniu danych (np. z Excela) w cenie.</p>
       </div>
       <img class="ls-hero-img" src="img/grafik-biuro.jpg" alt="Grafik jazd w biurze – kolumny instruktorów" loading="lazy">
+    </section>
+
+    <section id="ls-cennik">
+      <h2 class="ls-h2">Wybierz wersję dla siebie</h2>
+      <div class="ls-pakiety">
+        <div class="ls-pakiet ls-wyr">
+          <span class="ls-pak-znak">🆕 Nowość</span>
+          <h3>👤 Solo</h3>
+          <p class="ls-pak-dla">dla instruktora, który ma własną szkołę i jeździ sam</p>
+          <div class="ls-kwota">27,99 zł <small>/ miesiąc</small></div>
+          <p class="ls-rok">przy płatności za rok <b>–10%</b>: 302,29 zł / rok<br><span>(wychodzi ok. 25,19 zł miesięcznie)</span></p>
+          <ul>
+            <li>prosty grafik jazd i lista kursantów</li>
+            <li>skan PKK aparatem, godziny kursu i postęp</li>
+            <li>auto: przegląd i OC z przypomnieniem</li>
+            <li>podsumowanie godzin w miesiącu</li>
+            <li>do 2 pomocników, gdy ktoś Cię zastąpi</li>
+            <li>przypomnienia o jeździe na telefon i zegarek</li>
+          </ul>
+          <a class="ls-btn" href="#" data-start="solo">Wypróbuj Solo – 30 dni za darmo</a>
+        </div>
+        <div class="ls-pakiet">
+          <h3>🏢 Pełna wersja</h3>
+          <p class="ls-pak-dla">dla szkoły z biurem i instruktorami</p>
+          <div class="ls-kwota"><small>od</small> 39 zł <small>/ miesiąc</small></div>
+          <p class="ls-rok">cena zależy od liczby instruktorów<br>przy płatności za rok <b>–10%</b></p>
+          <ul>
+            <li>wszystko, co w Solo, oraz:</li>
+            <li>kolumny wszystkich instruktorów na jednym ekranie</li>
+            <li>biuro na kilku komputerach naraz</li>
+            <li>każdy instruktor na swoim koncie w telefonie</li>
+            <li>kursant widzi swoje jazdy przez osobisty link</li>
+            <li>rozliczenie godzin i stawek instruktorów, WhatsApp i SMS</li>
+          </ul>
+          <a class="ls-btn ls-btn-jasny" href="#" data-start="biuro">Wypróbuj pełną – 30 dni za darmo</a>
+        </div>
+      </div>
+      <p class="ls-ceny-dop">Ceny brutto (z VAT). Pierwsze 30 dni bez opłat i bez zobowiązań. Z Solo przejdziesz na pełną wersję jednym kliknięciem – dane zostają.</p>
+    </section>
+
+    <section class="ls-powiad">
+      <div class="ls-powiad-txt">
+        <h2 class="ls-h2">🔔 Program sam przypomni o jeździe</h2>
+        <p>Instruktor nie musi pilnować grafiku. Powiadomienie przychodzi na telefon i od razu na zegarek – także wtedy, gdy program jest zamknięty:</p>
+        <ul>
+          <li><b>przypomnienie przed jazdą</b> – 5, 10, 15, 30 minut albo godzinę wcześniej, z nazwiskiem kursanta i uwagami,</li>
+          <li><b>zmiana w grafiku</b> – gdy biuro doda, przesunie albo odwoła jazdę na dziś lub jutro.</li>
+        </ul>
+        <p class="ls-apka">📱 <b>Aplikacja „Mój grafik jazd” na Androida</b> – własne powiadomienia z ikoną kierownicy, wkrótce w Google Play. Na iPhonie i w przeglądarce powiadomienia też działają.</p>
+      </div>
+      <div class="ls-powiad-wiz" aria-hidden="true">
+        <div class="ls-pow">
+          <img src="icon-192.png" alt="">
+          <div><b>Za 10 min jazda</b><span>14:00–16:00 Kowalski Jan · kat. B</span><span>📝 odbiór spod szkoły</span></div>
+        </div>
+        <div class="ls-pow">
+          <img src="icon-192.png" alt="">
+          <div><b>Zmiana w grafiku – jutro</b><span>➕ 07:00–09:00 Nowak Anna</span></div>
+        </div>
+        <div class="ls-zeg"><div><small>Grafik OSK</small><b>Za 10 min jazda</b><span>14:00 Kowalski J.</span></div></div>
+      </div>
     </section>
 
     <section>
@@ -1110,13 +1221,15 @@
       <div class="ls-siatka">
         <div class="ls-kafel"><b>🚗 Grafik jazd</b><p>Dzień, tydzień i kolumny wszystkich instruktorów. Wolne okienka, kolizje na czerwono, egzamin z godziną w WORD, termin „do potwierdzenia”.</p></div>
         <div class="ls-kafel"><b>👤 Rejestr kursantów</b><p>Skan profilu PKK aparatem telefonu, godziny kursu wg kategorii, dokupione godziny, pasek postępu, instruktor prowadzący.</p></div>
-        <div class="ls-kafel"><b>📱 Instruktor w telefonie</b><p>Aplikacja „Mój grafik jazd”: swoje jazdy, telefony kursantów, godziny w miesiącu, zgłaszanie wolnego.</p></div>
+        <div class="ls-kafel"><b>📱 Instruktor w telefonie</b><p>„Mój grafik jazd”: swoje jazdy, telefony kursantów, godziny w miesiącu, zgłaszanie wolnego. Biuro może pozwolić instruktorowi samemu zmieniać grafik – od razu albo po zatwierdzeniu.</p></div>
+        <div class="ls-kafel"><b>📅 Umów jazdy w minutę</b><p>Wolne okienka instruktora na kilka dni naprzód i obok wszystkie jazdy kursanta – zaplanowane i odbyte, z wynikiem egzaminu.</p></div>
         <div class="ls-kafel"><b>🔗 Kursant widzi swoje jazdy</b><p>Osobisty link bez logowania: najbliższe jazdy, wyjeżdżone godziny, termin egzaminu.</p></div>
         <div class="ls-kafel"><b>💬 WhatsApp i SMS</b><p>Grafik dnia do instruktorów jednym kliknięciem, przypomnienia o jeździe dla kursantów.</p></div>
         <div class="ls-kafel"><b>🖨 Wydruki i Excel</b><p>Grafik dnia i tygodnia do druku, karta kursanta, zestawienie godzin instruktorów, eksport do Excela.</p></div>
-        <div class="ls-kafel"><b>👤 Wersja Solo</b><p>Dla szkoły jednoosobowej: prosty grafik, kursanci, auto z przeglądem i OC. Gdy zatrudnisz instruktora – jednym kliknięciem pełna wersja.</p></div>
+        <div class="ls-kafel"><b>🔔 Powiadomienia</b><p>Przypomnienie przed jazdą i informacja o zmianie w grafiku – na telefon i zegarek, także przy zamkniętym programie.</p></div>
         <div class="ls-kafel"><b>🔒 Bezpieczeństwo</b><p>Codzienna kopia na Dysk Google, kosz 30 dni, PIN, historia zmian. Instruktor nie widzi PESEL ani PKK.</p></div>
         <div class="ls-kafel"><b>⌚ Zegarek Garmin</b><p>Instruktor widzi najbliższą jazdę i grafik dnia na zegarku Garmin – Fenix, Forerunner, Venu, Instinct i inne.</p></div>
+        <div class="ls-kafel"><b>👤 Solo albo pełna</b><p>Jeździsz sam – wersja Solo. Zatrudniasz instruktorów – jednym kliknięciem przechodzisz na pełną, wszystkie dane zostają.</p></div>
         <div class="ls-kafel"><b>👥 Cały zespół</b><p>Kilka osób w biurze, każdy instruktor na swoim koncie. Dane szkoły na serwerach w UE.</p></div>
       </div>
     </section>
@@ -1124,7 +1237,7 @@
     <section>
       <h2 class="ls-h2">Jak zacząć – 4 proste kroki</h2>
       <div class="ls-kroki">
-        <div class="ls-krok"><b>Załóż konto i zgłoś szkołę</b><p>Podajesz e-mail, hasło, nazwę szkoły i telefon. Masz kod aktywacyjny? Wpisz go – wejdziesz od razu.</p></div>
+        <div class="ls-krok"><b>Załóż konto i zgłoś szkołę</b><p>Wybierasz Solo albo pełną wersję, podajesz e-mail, hasło, nazwę szkoły i telefon. Masz kod aktywacyjny? Wpisz go – wejdziesz od razu.</p></div>
         <div class="ls-krok"><b>Aktywacja</b><p>Aktywujemy szkołę zwykle tego samego dnia. Pierwsze 30 dni są bezpłatne.</p></div>
         <div class="ls-krok"><b>Dodaj instruktorów i kursantów</b><p>Instruktorów zapraszasz SMS-em lub WhatsAppem, kursantów dodajesz najszybciej skanem PKK.</p></div>
         <div class="ls-krok"><b>Prowadź grafik</b><p>Wpisujesz jazdy, instruktorzy widzą je w telefonie, a kursanci dostają osobisty link.</p></div>
@@ -1150,7 +1263,8 @@
         <ul>
           <li>najbliższą jazdę – godzinę, ile zostało czasu, kursanta, kategorię, która to godzina kursu i telefon,</li>
           <li>wszystkie jazdy na dziś i jutro,</li>
-          <li>najbliższą jazdę na liście pod tarczą (glance) – bez otwierania aplikacji.</li>
+          <li>najbliższą jazdę na liście pod tarczą (glance) – bez otwierania aplikacji,</li>
+          <li>powiadomienia z telefonu: przypomnienie przed jazdą i zmiany w grafiku.</li>
         </ul>
         <p>Grafik odświeża się sam co kilka minut. Działa na zegarkach <b>Fenix 5–9, Epix, Forerunner, Venu, Vivoactive, Instinct, Enduro, MARQ</b> i innych. Aplikacja jest bezpłatna dla szkół korzystających z programu – instruktor instaluje ją ze sklepu Connect IQ i wpisuje kod z programu (Konto → Zegarek Garmin).</p>
         <div class="ls-cta"><a class="ls-odznaka" href="https://apps.garmin.com/pl-PL/apps/4ba72187-cada-45c3-b35f-bad1b56f46a2" target="_blank" rel="noopener"><img src="img/available-connect-iq-badge.png" alt="Dostępne w sklepie Garmin Connect IQ"></a></div>
@@ -1160,13 +1274,15 @@
     <section>
       <h2 class="ls-h2">Najczęstsze pytania</h2>
       <div class="ls-faq">
-        <details><summary>Czy trzeba coś instalować?</summary><p>Nie. Program działa w przeglądarce. Na telefonie można go dodać do ekranu głównego – wtedy otwiera się jak aplikacja.</p></details>
+        <details><summary>Czy trzeba coś instalować?</summary><p>Nie. Program działa w przeglądarce. Na telefonie można go dodać do ekranu głównego – wtedy otwiera się jak aplikacja. Dla instruktorów z Androidem jest też aplikacja „Mój grafik jazd” z własnymi powiadomieniami – wkrótce w Google Play.</p></details>
+        <details><summary>Czym różni się Solo od pełnej wersji?</summary><p>Solo jest dla instruktora, który sam prowadzi swoją szkołę: grafik, kursanci, auto, podsumowanie godzin i do 2 pomocników. Pełna wersja jest dla szkoły z biurem: kolumny wszystkich instruktorów, konta dla każdego instruktora, link dla kursanta, rozliczenia, WhatsApp i SMS. Z Solo przejdziesz na pełną jednym kliknięciem.</p></details>
+        <details><summary>Jak działają powiadomienia?</summary><p>Instruktor włącza je raz w programie („Ustawienia powiadomień”) i wybiera, ile minut przed jazdą ma dostać przypomnienie. Dostaje też informację, gdy ktoś zmieni jego grafik na dziś lub jutro. Powiadomienia przychodzą na telefon, a jeśli zegarek jest połączony z telefonem – także na zegarek.</p></details>
         <details><summary>Czy mogę przenieść dane z obecnego grafiku?</summary><p>Tak. Grafik i kursantów można wczytać z Excela, a przy wdrożeniu pomagamy przenieść dane z dotychczasowego programu.</p></details>
         <details><summary>Gdzie są przechowywane dane?</summary><p>Na serwerach w Unii Europejskiej (Frankfurt). Każda szkoła widzi tylko swoje dane, a codzienna kopia trafia na Dysk Google szkoły. Szczegóły w <a href="prywatnosc.html" target="_blank" rel="noopener">polityce prywatności</a>.</p></details>
         <details><summary>Czy kilka osób może pracować naraz?</summary><p>Tak – biuro na kilku komputerach i wszyscy instruktorzy na telefonach. Zmiany widać u wszystkich na bieżąco.</p></details>
         <details><summary>Czy instruktor może widzieć grafik na zegarku?</summary><p>Tak, na zegarkach Garmin (m.in. Fenix, Forerunner, Venu, Instinct). Instruktor instaluje bezpłatną aplikację „Grafik OSK” ze sklepu Connect IQ, a w programie w „Konto → Zegarek Garmin” kopiuje swój kod i wkleja go w ustawieniach aplikacji. Zegarek tylko odczytuje grafik – niczego w nim nie zmienia.</p></details>
-        <details><summary>Ile kosztuje program?</summary><p>Cena zależy od liczby instruktorów w szkole. Napisz albo zadzwoń – przygotujemy ofertę. Pierwsze 30 dni są bezpłatne.</p></details>
-        <details><summary>Jak zacząć?</summary><p>Napisz do nas – dostaniesz kod aktywacyjny. Zakładasz konto, wpisujesz kod i nazwę szkoły, a potem zapraszasz instruktorów jednym przyciskiem.</p></details>
+        <details><summary>Ile kosztuje program?</summary><p>Wersja Solo – 27,99 zł miesięcznie. Pełna wersja – od 39 zł miesięcznie, cena zależy od liczby instruktorów. Przy płatności za rok z góry obie wersje są 10% tańsze (Solo: 302,29 zł za rok). Ceny brutto. Pierwsze 30 dni są bezpłatne.</p></details>
+        <details><summary>Jak zacząć?</summary><p>Kliknij „Wypróbuj 30 dni za darmo”, wybierz Solo albo pełną wersję i załóż konto. Aktywujemy szkołę zwykle tego samego dnia. Potem zapraszasz instruktorów jednym przyciskiem.</p></details>
       </div>
     </section>
 
@@ -1175,7 +1291,7 @@
       <p>Slesch – Beniamin Dziura · <a id="ls-mail" href="#"></a><span id="ls-tel"></span></p>
       <p id="ls-fb"></p>
       <div class="ls-cta" style="justify-content:center">
-        <a class="ls-btn" id="ls-proba2" href="#">Poproś o dostęp próbny</a>
+        <a class="ls-btn" id="ls-proba2" href="#">Wypróbuj 30 dni za darmo</a>
         <button type="button" class="ls-btn2" data-do-rejestracji>Mam kod aktywacyjny</button>
       </div>
     </section>
@@ -2283,7 +2399,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.02';
+  const WERSJA = '2.03';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2297,8 +2413,9 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.02', d: '05.12.2026', p: [
-      '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z instruktorem, egzaminem i uwagami. Kliknięcie jazdy otwiera ten dzień w grafiku.'] }
+    { v: '2.03', d: '06.12.2026', p: [
+      '🔔 Powiadomienia dla instruktorów: przypomnienie przed jazdą (5–60 min wcześniej) i informacja o zmianie w grafiku na dziś i jutro – na telefon i zegarek, także przy zamkniętym programie. Instruktor włącza je w „🔔 Ustawienia powiadomień”.',
+      '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z wynikiem egzaminu.'] }
   ];
   // ======================
 
@@ -2494,6 +2611,7 @@
     $('ls-proba').href = mail; $('ls-proba2').href = mail;
     const doNowejSzkoly = e => { e.preventDefault(); try { localStorage.setItem('chce_nowa', '1'); } catch (_) {} ustawKto('biuro'); doLogowania('rej'); };
     $('ls-proba').onclick = doNowejSzkoly; $('ls-proba2').onclick = doNowejSzkoly;
+    document.querySelectorAll('[data-start]').forEach(a => a.onclick = e => { e.preventDefault(); try { localStorage.setItem('chce_nowa', '1'); } catch (_) {} ustawKto(a.dataset.start); doLogowania('rej'); });
     $('ls-mail').href = 'mailto:' + PROGRAM.email; $('ls-mail').textContent = PROGRAM.email;
     if (PROGRAM.facebookUrl) $('ls-fb').innerHTML = `<a href="${esc(PROGRAM.facebookUrl)}" target="_blank" rel="noopener">${IKONA_FB} ${esc(PROGRAM.facebook)} na Facebooku</a>`;
     if (PROGRAM.telefon) $('ls-tel').innerHTML = ` · tel. <a href="tel:${PROGRAM.telefon.replace(/\s/g, '')}">${PROGRAM.telefon}</a>`;
