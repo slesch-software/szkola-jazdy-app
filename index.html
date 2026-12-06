@@ -330,6 +330,11 @@
   .lr-bt{display:flex;gap:6px;flex-wrap:wrap;width:100%}
   .lr-bt a,.lr-bt button{padding:6px 12px;font-size:13.5px;border:1px solid var(--b);border-radius:9px;background:#fff;color:inherit;text-decoration:none;margin:0;font:inherit;font-size:13.5px;cursor:pointer}
   .mk-motyw{display:flex;gap:6px;margin-top:8px}
+  .radio-pasek{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:6px 8px;border:1px solid var(--b);border-radius:10px;background:#fff;font-size:15px}
+  .radio-pasek.hidden{display:none}
+  .radio-pasek select{flex:0 1 280px;min-width:0;width:auto;margin:0;padding:6px 8px;font-size:14px}
+  .radio-pasek button{padding:6px 12px;font-size:14px;margin:0;white-space:nowrap;flex:0 0 auto;width:auto}
+  .radio-pasek .radio-x{margin-left:auto;padding:4px 9px;color:var(--m)}
   .mk-motyw button{flex:1;padding:9px 4px;font-size:14px}
   .mk-motyw button.on{background:var(--g);color:var(--ga);border-color:var(--g);font-weight:700}
   .umow-btn{padding:7px 12px;font-size:14px;white-space:nowrap}
@@ -905,6 +910,8 @@
   html[data-motyw="ciemny"] .kr-moja{background:#393111;border:1px solid #a48b39}
   html[data-motyw="ciemny"] .kr-moja.nie{background:#311515;border-color:#6a3432}
   html[data-motyw="ciemny"] .lr-bt a,html[data-motyw="ciemny"] .lr-bt button{border:1px solid var(--b);background:#1b2128;color:inherit}
+  html[data-motyw="ciemny"] .radio-pasek{border:1px solid var(--b);background:#1b2128}
+  html[data-motyw="ciemny"] .radio-pasek .radio-x{color:var(--m)}
   html[data-motyw="ciemny"] .mk-motyw button.on{background:var(--g);color:var(--ga);border-color:var(--g)}
   html[data-motyw="ciemny"] .um-ch button.on{background:var(--g);color:var(--ga);border-color:var(--g)}
   html[data-motyw="ciemny"] .um-d{border:1px solid var(--b);background:#1b2128}
@@ -1511,6 +1518,12 @@
         <span>✨ Program został zaktualizowany do wersji <b id="akt-wer"></b>.</span>
         <button type="button" class="akt-zob" id="akt-zobacz">Zobacz, co nowego</button>
         <button type="button" class="akt-x" id="akt-zamknij">Zamknij</button>
+      </div>
+      <div id="radio-pasek" class="radio-pasek hidden">
+        <span aria-hidden="true">📻</span>
+        <select id="radio-st" aria-label="Stacja radiowa"></select>
+        <button type="button" id="radio-graj">▶ Słuchaj</button>
+        <button type="button" id="radio-x" class="radio-x" aria-label="Ukryj pasek radia" title="Ukryj pasek (włączysz go w Koncie)">✕</button>
       </div>
       <details id="pk-karta" class="pk-karta hidden" open></details>
       <div id="kopia-baner" class="zmiany hidden"></div>
@@ -2229,6 +2242,9 @@
       <button type="button" data-motyw="auto">📱 Jak w telefonie</button>
     </div>
     <p class="hint" style="margin-top:6px">Zapamiętywane na tym urządzeniu. Wydruki są zawsze jasne.</p>
+    <h3 style="font-size:16px;margin:22px 0 2px">📻 Radio w grafiku</h3>
+    <label class="przel" style="margin-top:6px"><input id="mk-radio" type="checkbox"><span class="suw"></span> Pokazuj nad grafikiem pasek z wyborem radia</label>
+    <p class="hint" style="margin-top:4px">Wybierasz stację z listy, a jej oficjalny odtwarzacz otwiera się w małym okienku obok programu. Zapamiętywane na tym urządzeniu.</p>
     <div id="mk-zegarek" class="hidden">
       <h3 style="font-size:16px;margin:22px 0 2px">⌚ Zegarek Garmin</h3>
       <p class="hint" style="margin-top:2px">Twoje jazdy na dziś i jutro na zegarku. Kod wpisujesz raz w aplikacji Garmin Connect (ustawienia aplikacji „Grafik OSK”). Zegarek tylko odczytuje grafik – niczego nie zmieni.</p>
@@ -2402,7 +2418,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.03';
+  const WERSJA = '2.04';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2416,7 +2432,8 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.03', d: '06.12.2026', p: [
+    { v: '2.04', d: '06.12.2026', p: [
+      '📻 Radio w grafiku: w „👤 Konto” włączysz pasek nad grafikiem – wybierasz stację (RMF, ZET, Antyradio, ESKA, Polskie Radio, Open FM), a jej odtwarzacz otwiera się w małym okienku obok programu.',
       '🔔 Powiadomienia dla instruktorów: przypomnienie przed jazdą (5–60 min wcześniej) i informacja o zmianie w grafiku na dziś i jutro – na telefon i zegarek, także przy zamkniętym programie. Instruktor włącza je w „🔔 Ustawienia powiadomień”.',
       '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z wynikiem egzaminu.'] }
   ];
@@ -2450,6 +2467,28 @@
     document.querySelectorAll('.mk-motyw [data-motyw]').forEach(b => { b.classList.toggle('on', b.dataset.motyw === m); b.setAttribute('aria-checked', b.dataset.motyw === m); b.setAttribute('role', 'radio'); });
   }
   document.querySelectorAll('.mk-motyw [data-motyw]').forEach(b => b.onclick = () => { try { localStorage.setItem('motyw', b.dataset.motyw); } catch (_) {} zastosujMotyw(); });
+  // ----- radio nad grafikiem: oficjalne odtwarzacze stacji w osobnym okienku (strumieni nie odtwarzamy u siebie) -----
+  const RADIA = [
+    ['RMF FM, RMF MAXX, RMF Classic (RMF ON)', 'https://www.rmfon.pl/'],
+    ['Radio ZET', 'https://www.radiozet.pl/'],
+    ['Antyradio', 'https://www.antyradio.pl/'],
+    ['Radio ESKA', 'https://www.eska.pl/'],
+    ['Polskie Radio (Jedynka, Trójka…)', 'https://www.polskieradio.pl/'],
+    ['Open FM', 'https://open.fm/']
+  ];
+  const radioWl = () => { try { return localStorage.getItem('radio_pasek') === '1'; } catch (_) { return false; } };
+  function pokazRadio() { $('radio-pasek').classList.toggle('hidden', !radioWl()); $('mk-radio').checked = radioWl(); }
+  $('radio-st').innerHTML = RADIA.map((r, i) => `<option value="${i}">${esc(r[0])}</option>`).join('');
+  try { const o = localStorage.getItem('radio_st'); if (o !== null && RADIA[+o]) $('radio-st').value = o; } catch (_) {}
+  $('radio-st').onchange = () => { try { localStorage.setItem('radio_st', $('radio-st').value); } catch (_) {} };
+  $('radio-graj').onclick = () => {
+    const r = RADIA[+$('radio-st').value] || RADIA[0];
+    const w = window.open(r[1], 'grafikRadio', 'popup,width=480,height=760');
+    if (!w) komunikat('Przeglądarka zablokowała okienko radia. Zezwól tej stronie na wyskakujące okna (ikonka w pasku adresu) i kliknij „Słuchaj” jeszcze raz.');
+  };
+  $('radio-x').onclick = () => { try { localStorage.setItem('radio_pasek', '0'); } catch (_) {} pokazRadio(); };
+  $('mk-radio').onchange = () => { try { localStorage.setItem('radio_pasek', $('mk-radio').checked ? '1' : '0'); } catch (_) {} pokazRadio(); };
+  pokazRadio();
   if (mqCiemny) (mqCiemny.addEventListener ? mqCiemny.addEventListener('change', zastosujMotyw) : mqCiemny.addListener(zastosujMotyw));
   zastosujMotyw();
 
