@@ -488,6 +488,7 @@
   .ls-zeg{width:170px;height:170px;border-radius:50%;background:#000;border:12px solid #374151;box-shadow:0 0 0 4px #111827,0 10px 25px rgba(0,0,0,.35);display:grid;place-items:center;text-align:center;margin-top:6px}
   .ls-zeg div{display:flex;flex-direction:column;gap:3px;color:#e5e7eb;font-size:13px}.ls-zeg small{color:#facc15;font-weight:700}.ls-zeg b{font-size:15px}
   .ls-faq{max-width:760px;margin:0 auto}
+  .kvp-ust{margin-top:10px}.kvp-ust select{margin-bottom:4px}
   .ls-faq details{background:#fff;border:1px solid var(--b);border-radius:10px;padding:12px 16px;margin-bottom:8px}
   .ls-faq summary{cursor:pointer;font-weight:600}.ls-faq p{margin:8px 0 0;color:#4a545d;line-height:1.5}
   .ls-kroki{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:krok;max-width:980px;margin:0 auto}
@@ -1814,6 +1815,12 @@
           <div id="u-rez-instruktorzy"></div>
           <div id="m-rez-ust" class="msg"></div>
         </div>
+        <div class="card" data-zw="pkurs">
+          <h2>🔔 Powiadomienia dla kursantów</h2>
+          <label class="przel" style="margin-top:4px"><input id="u-pkurs" type="checkbox"><span class="suw"></span> Kursanci mogą włączyć przypomnienia na swoim linku</label>
+          <p class="hint">Kursant sam wybiera, co dostaje: przypomnienie wieczorem dzień przed jazdą, przypomnienie w dniu jazdy (30 min – 3 godz. wcześniej), informację o nowej, przesuniętej albo odwołanej jeździe i odpowiedź na prośbę o jazdę. Wszystko idzie automatycznie – biuro nic nie musi robić.</p>
+          <div id="m-pkurs" class="msg"></div>
+        </div>
         <div class="card" data-zw="kod">
           <h2>Kod do dołączenia</h2>
           <div class="kod" id="p-kod"></div>
@@ -2418,7 +2425,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.05';
+  const WERSJA = '2.06';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2432,10 +2439,9 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.05', d: '09.12.2026', p: [
-      '📻 Radio w grafiku: w „👤 Konto” włączysz pasek nad grafikiem – wybierasz stację (RMF, ZET, Antyradio, ESKA, Polskie Radio, Open FM), a jej odtwarzacz otwiera się w małym okienku obok programu.',
-      '🔔 Powiadomienia dla instruktorów: przypomnienie przed jazdą (5–60 min wcześniej) i informacja o zmianie w grafiku na dziś i jutro – na telefon i zegarek, także przy zamkniętym programie. Instruktor włącza je w „🔔 Ustawienia powiadomień”.',
-      '📋 „Umów jazdy” przy kursancie pokazuje obok wolnych okienek listę jego jazd – zaplanowane i odbyte, z wynikiem egzaminu.'] }
+    { v: '2.06', d: '14.12.2026', p: [
+      '🔔 Przypomnienia dla kursantów: na swoim linku kursant włącza powiadomienia i sam wybiera – wieczorem dzień przed jazdą, w dniu jazdy (30 min – 3 godz. wcześniej), nowa/przesunięta/odwołana jazda i odpowiedź na prośbę o jazdę. Szkoła może to wyłączyć w Ustawieniach.',
+      '📱 Program nie przeładowuje się już sam po powrocie do aplikacji – po otwarciu od razu odświeża grafik po cichu.'] }
   ];
   // ======================
 
@@ -2558,6 +2564,9 @@
     [/push_zapisz|push_test|push_moje/, 'Powiadomienia push nie są jeszcze uruchomione w bazie (krok36).'],
     [/PUSH_NIE_INSTR/, 'Powiadomienia działają tylko na koncie instruktora.'],
     [/PUSH_BRAK/, 'Ten telefon nie jest zapisany do powiadomień – wyłącz i włącz je ponownie.'],
+    [/PUSH_K_WYL/, 'Szkoła wyłączyła powiadomienia dla kursantów.'],
+    [/PUSH_K_LINK/, 'Ten link jest nieaktualny – poproś szkołę o nowy.'],
+    [/PUSH_K_ZA_CZESTO/, 'Próbne powiadomienie już leci – poczekaj chwilę.'],
     [/ZGL_TELEFON/, 'Wpisz poprawny numer telefonu (co najmniej 9 cyfr).'],
     [/ZGL_LIMIT/, `Za dużo zgłoszeń z tego konta – spróbuj jutro albo zadzwoń: ${PROGRAM.telefon}.`],
     [/ZGL_NIE_CZEKA/, 'To zgłoszenie zostało już rozpatrzone.'],
@@ -3941,12 +3950,14 @@
       ${egz ? `<div class="kv-karta" style="border-color:#f5c2c0;background:#fdf2f2"><h2>🎓 Egzamin</h2><b>${DNI[new Date(egz.poczatek).getDay()]} ${fmtData(egz.poczatek)}${egz.godz_egzaminu ? ', godz. ' + hm(egz.godz_egzaminu) : ''}</b> <span class="hint">(${zaIle(new Date(egz.poczatek))})</span>${egz.potwierdzona === false ? '<p class="hint" style="margin-top:4px">Termin wstępny – szkoła potwierdzi go, gdy będzie oficjalny.</p>' : ''}</div>` : ''}
       <div class="kv-karta"><h2>Najbliższe jazdy</h2>${przyszle.map(wiersz).join('') || '<p class="hint">Nie masz teraz zaplanowanych jazd. W sprawie terminów skontaktuj się ze szkołą.</p>'}</div>
       ${d.zdal ? `<div class="kv-karta" style="border-color:#86efac;background:#f0fdf4"><h2>🎉 Gratulacje – zdany egzamin!</h2><div id="kv-zdal"></div></div>` : ''}
+      <div id="kv-push"></div>
       <div id="kv-rez"></div>
       ${byle.length ? `<details class="kv-karta"><summary style="cursor:pointer;font-weight:600">Ostatnie jazdy</summary>${byle.map(wiersz).join('')}</details>` : ''}
       <button type="button" class="btn2" id="kv-odswiez">↻ Odśwież</button>
       <p class="hint" style="margin-top:12px;text-align:center">Zmiany terminów ustalaj ze szkołą jazdy. Tę stronę możesz dodać do ekranu głównego telefonu (menu przeglądarki → „Dodaj do ekranu głównego”).</p>`;
     $('kv-odswiez').onclick = () => zajety($('kv-odswiez'), pokazKursanta);
     ladujRezKursanta();
+    kvPush().catch(e => console.error(e));
     if (d.zdal && $('kv-zdal')) { zdOpc.plec = null; zdOpc.pierwszy = false;
       pokazGrafikeZdal($('kv-zdal'), { imie: imieSkrot(d.imie, d.nazwisko), imieSamo: d.imie, kat: katGlowna(d.kategoria), data: fmtData(d.zdal), szkola: d.szkola, logo: d.logo,
         tekst: `Zdane! 🎉 Dziękuję ${d.szkola || ''}!`, uwaga: 'Pochwal się na Facebooku albo Instagramie – kliknij „Udostępnij”.' }); }
@@ -3961,7 +3972,20 @@
     const takieSame = dni.every(d => g[d][0] === g[dni[0]][0] && g[d][1] === g[dni[0]][1]);
     return takieSame ? `${dni.map(d => DNI_KR[d]).join(', ')} · ${g[dni[0]][0]}–${g[dni[0]][1]}` : dni.map(d => `${DNI_KR[d]} ${g[d][0]}–${g[d][1]}`).join(', '); };
   // --- biuro: ustawienia ---
+  function pokazUstPk() {
+    const sz = profil.szkoly || {};
+    if (!('push_kursanci' in sz)) { $('u-pkurs').disabled = true; msg('m-pkurs', 'Najpierw uruchom w Supabase plik krok39_powiadomienia_kursant.sql.'); zwInfo('pkurs', ''); return; }
+    $('u-pkurs').disabled = false; $('u-pkurs').checked = sz.push_kursanci !== false;
+    zwInfo('pkurs', sz.push_kursanci !== false ? 'włączone' : 'wyłączone');
+  }
+  $('u-pkurs').onchange = async () => {
+    const v = $('u-pkurs').checked;
+    const { error } = await sb.from('szkoly').update({ push_kursanci: v }).eq('id', profil.szkola_id);
+    if (error) { $('u-pkurs').checked = !v; msg('m-pkurs', tlumacz(error)); return; }
+    profil.szkoly.push_kursanci = v; msg('m-pkurs', v ? 'Włączone – kursanci zobaczą na swoim linku przycisk „Włącz przypomnienia”.' : 'Wyłączone – kursanci nie dostaną już powiadomień.', 'ok'); pokazUstPk();
+  };
   function pokazUstRez() {
+    try { pokazUstPk(); } catch (_) {}
     const sz = profil.szkoly || {};
     if (!('rez_wl' in sz)) { $('u-rez').disabled = true; msg('m-rez-ust', 'Najpierw uruchom w Supabase plik krok23_rezerwacje.sql.'); zwInfo('rez', ''); return; }
     $('u-rez').disabled = false;
@@ -7213,6 +7237,81 @@
     await zapiszSub({ endpoint: 'fcm:' + t, p256dh: '', auth: '' }, m.przed_min, m.zmiany);
     await sb.rpc('push_usun', { p_endpoint: 'fcm:' + stary });
   };
+  // ----- powiadomienia kursanta (osobisty link, bez logowania) -----
+  async function nowaSubskrypcja() {      // zgoda + zapis telefonu do powiadomień; null = nie udało się (komunikat już pokazany)
+    if (APKA) {
+      const p = await zgodaApki();
+      if (p !== 'granted') {
+        if (p === 'denied') { await komunikat('Powiadomienia są wyłączone dla tej aplikacji.\n\nZa chwilę otworzą się jej ustawienia – włącz tam powiadomienia, wróć i kliknij przycisk jeszcze raz.'); try { APKA.ustawieniaPowiadomien(); } catch (_) {} }
+        else komunikat('Powiadomienia nie zostały włączone.');
+        return null;
+      }
+      const t = await czekajNaToken();
+      if (!t) { komunikat('Telefon nie połączył się jeszcze z usługą powiadomień. Sprawdź internet i spróbuj ponownie.'); return null; }
+      return { endpoint: 'fcm:' + t, p256dh: '', auth: '' };
+    }
+    const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (p !== 'granted') { komunikat(p === 'denied' ? POWIAD_ZABLOK : 'Powiadomienia nie zostały włączone.'); return null; }
+    if (!pushKlucz) { const r = await sb.rpc('push_klucz_publiczny'); pushKlucz = r.error ? '' : (r.data || ''); }
+    if (!pushKlucz) { komunikat('Powiadomienia są chwilowo niedostępne – spróbuj później.'); return null; }
+    let reg = await rejSW();
+    if (!reg) reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 6000))]);
+    if (!reg) { komunikat('Odśwież stronę i spróbuj jeszcze raz.'); return null; }
+    try { const ps = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8z64(pushKlucz) });
+      const j = ps.toJSON(); return { endpoint: ps.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, wypisz: () => ps.unsubscribe() }; }
+    catch (e) { komunikat('Telefon nie pozwolił zapisać się do powiadomień (' + (e.message || e) + '). Odśwież stronę i spróbuj ponownie.'); return null; }
+  }
+  async function kvPush() {
+    const el = $('kv-push'); if (!el || !KURSANT_TOKEN) return;
+    if (!PUSH_MOZNA) {
+      el.innerHTML = jestIOS && !naEkranie ? `<div class="kv-karta"><h2>🔔 Przypomnienia o jazdach</h2><p class="hint">Na iPhonie: dodaj tę stronę do ekranu początkowego (Udostępnij → „Do ekranu początkowego”) i otwórz ją z ikony – wtedy włączysz przypomnienia o jazdach.</p></div>` : '';
+      return;
+    }
+    const zg = zgodaPush();
+    const s = zg !== 'denied' ? await pushSub() : null;
+    const r = await sb.rpc('push_k_stan', { p_token: KURSANT_TOKEN, p_endpoint: s ? s.endpoint : '' });
+    if (r.error || !r.data || !r.data.dozwolone) { el.innerHTML = ''; return; }
+    const m = r.data.sub, wl = !!m;
+    el.innerHTML = `<div class="kv-karta"><h2>🔔 Przypomnienia o jazdach</h2>
+      <button type="button" class="${wl ? 'btn2' : 'btn'}" id="kvp-wl" style="margin-top:0">${zg === 'denied' ? '🔕 Powiadomienia zablokowane – jak włączyć?' : wl ? '🔔 Włączone – kliknij, aby wyłączyć' : '🔔 Włącz przypomnienia o jazdach'}</button>
+      ${wl ? `<div class="kvp-ust">
+        <label for="kvp-wiecz">Dzień przed jazdą</label>
+        <select id="kvp-wiecz"><option value="">nie przypominaj</option>${[18, 19, 20, 21].map(h => `<option value="${h}">wieczorem o ${h}:00</option>`).join('')}</select>
+        <label for="kvp-przed">W dniu jazdy</label>
+        <select id="kvp-przed"><option value="0">nie przypominaj</option><option value="30">30 minut przed</option><option value="60">1 godzinę przed</option><option value="120">2 godziny przed</option><option value="180">3 godziny przed</option></select>
+        <label class="przel" style="margin-top:10px"><input id="kvp-zm" type="checkbox"><span class="suw"></span> Nowa, przesunięta albo odwołana jazda</label>
+        <label class="przel"><input id="kvp-rez" type="checkbox"><span class="suw"></span> Odpowiedź na moją prośbę o jazdę</label>
+        <button type="button" class="btn2" id="kvp-test">Wyślij próbne powiadomienie</button></div>`
+      : `<p class="hint" style="margin-bottom:0">Przypomnimy Ci o jeździe wieczorem dzień wcześniej i godzinę przed. Dostaniesz też wiadomość, gdy szkoła doda, przesunie albo odwoła Twoją jazdę.</p>`}
+      <div id="m-kvp" class="msg"></div></div>`;
+    $('kvp-wl').onclick = () => zajety($('kvp-wl'), async () => {
+      if (zgodaPush() === 'denied') { if (APKA) { await komunikat('Powiadomienia są wyłączone dla tej aplikacji – za chwilę otworzą się jej ustawienia.'); try { APKA.ustawieniaPowiadomien(); } catch (_) {} } else komunikat(POWIAD_ZABLOK); return; }
+      if (wl) {
+        await sb.rpc('push_k_usun', { p_token: KURSANT_TOKEN, p_endpoint: s.endpoint });
+        try { if (s.wypisz) await s.wypisz(); } catch (_) {}
+        await kvPush(); return;
+      }
+      const n = await nowaSubskrypcja(); if (!n) { await kvPush(); return; }
+      const { error } = await sb.rpc('push_k_zapisz', { p_token: KURSANT_TOKEN, p_endpoint: n.endpoint, p_p256dh: n.p256dh, p_auth: n.auth, p_wieczor: 19, p_przed: 60, p_zmiany: true, p_rez: true });
+      if (error) { komunikat(tlumacz(error)); return; }
+      await sb.rpc('push_k_test', { p_token: KURSANT_TOKEN, p_endpoint: n.endpoint });
+      await kvPush();
+      komunikat('Przypomnienia włączone ✅\n\nW ciągu minuty przyjdzie próbne powiadomienie.\n\nUstawione: wieczorem o 19:00 dzień przed jazdą i godzinę przed jazdą. Możesz to zmienić poniżej przycisku.');
+    });
+    if (!wl) return;
+    $('kvp-wiecz').value = m.wieczor ? String(m.wieczor) : ''; $('kvp-przed').value = String(m.przed_min);
+    $('kvp-zm').checked = !!m.zmiany; $('kvp-rez').checked = !!m.rez;
+    const zapisz = async () => {
+      const { error } = await sb.rpc('push_k_zapisz', { p_token: KURSANT_TOKEN, p_endpoint: s.endpoint, p_p256dh: s.p256dh, p_auth: s.auth,
+        p_wieczor: $('kvp-wiecz').value ? +$('kvp-wiecz').value : null, p_przed: +$('kvp-przed').value, p_zmiany: $('kvp-zm').checked, p_rez: $('kvp-rez').checked });
+      msg('m-kvp', error ? tlumacz(error) : 'Zapisano.', error ? '' : 'ok');
+    };
+    ['kvp-wiecz', 'kvp-przed', 'kvp-zm', 'kvp-rez'].forEach(id => $(id).onchange = zapisz);
+    $('kvp-test').onclick = () => zajety($('kvp-test'), async () => {
+      const { error } = await sb.rpc('push_k_test', { p_token: KURSANT_TOKEN, p_endpoint: s.endpoint });
+      msg('m-kvp', error ? tlumacz(error) : 'Wysłano – powiadomienie przyjdzie w ciągu minuty. Możesz zamknąć stronę i poczekać.', error ? '' : 'ok');
+    });
+  }
   async function przelaczPush() {
     if (zgodaPush() === 'denied') {
       if (APKA) { await komunikat(POWIAD_ZABLOK_APKA); try { APKA.ustawieniaPowiadomien(); } catch (_) {} return; }
@@ -8478,9 +8577,17 @@ async function readBarcodes(img) {
     }
   };
 
+  // Supabase zgłasza „SIGNED_IN” także po powrocie do karty/aplikacji i przy odnowieniu sesji.
+  // Program jest już wtedy załadowany dla tego samego użytkownika – nie budujemy wszystkiego od nowa
+  // (to dawało „przeładowanie po chwili”); dane i tak odświeża po cichu ladujDzien przy powrocie.
+  let zaladowanyDla = null;
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { odzyskiwanieHasla = true; pokaz('s-haslo'); return; }
+    if (event === 'SIGNED_OUT') zaladowanyDla = null;
     if (['INITIAL_SESSION', 'SIGNED_IN', 'SIGNED_OUT'].includes(event)) {
+      const uid = session && session.user ? session.user.id : null;
+      if (event !== 'SIGNED_OUT' && uid && zaladowanyDla === uid && !$('s-panel').classList.contains('hidden')) { ja = session.user; return; }
+      if (uid) zaladowanyDla = uid;
       setTimeout(() => odswiez(session), 0);
     }
   });
