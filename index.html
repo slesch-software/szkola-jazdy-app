@@ -2425,7 +2425,7 @@
   // ===== USTAWIENIA =====
   const SUPABASE_URL = 'https://scvajsnahrydtxgqrhas.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_sbZz3s5OJujSJ75VQqc5UQ_nfwqToxx';
-  const WERSJA = '2.06';
+  const WERSJA = '2.07';
   const UMOWA_WERSJA = '1.0';            // wersja Regulaminu + Umowy powierzenia (umowa.html) – zmiana wymusza ponowną akceptację
   const UMOWA_URL = 'umowa.html';
   // ----- informacje o programie -----
@@ -2439,7 +2439,7 @@
   };
   // ----- historia zmian (najnowsze na górze; pokazujemy tylko to, co widać dla użytkownika) -----
   const ZMIANY = [
-    { v: '2.06', d: '14.12.2026', p: [
+    { v: '2.07', d: '19.12.2026', p: [
       '🔔 Przypomnienia dla kursantów: na swoim linku kursant włącza powiadomienia i sam wybiera – wieczorem dzień przed jazdą, w dniu jazdy (30 min – 3 godz. wcześniej), nowa/przesunięta/odwołana jazda i odpowiedź na prośbę o jazdę. Szkoła może to wyłączyć w Ustawieniach.',
       '📱 Program nie przeładowuje się już sam po powrocie do aplikacji – po otwarciu od razu odświeża grafik po cichu.'] }
   ];
@@ -2747,6 +2747,9 @@
   };
 
   document.querySelectorAll('.wyloguj').forEach(b => b.onclick = async () => {
+    // token powiadomień tego urządzenia znika z bazy przy wylogowaniu (polityka prywatności, pkt 7)
+    try { const s = await pushSub(); if (s) await sb.rpc('push_usun', { p_endpoint: s.endpoint }); } catch (_) {}
+    pushWlaczone = false;
     await sb.auth.signOut({ scope: 'local' });   // wylogowanie tylko z tego urządzenia
     profil = null; ja = null;
     pokaz('s-login');

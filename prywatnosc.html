@@ -22,7 +22,7 @@
   <a class="powrot" href="./">‹ Wróć do programu</a>
   <div class="card">
     <h1>Polityka prywatności</h1>
-    <p class="sub">Grafik OSK – program dla szkół jazdy (grafikosk.pl) · obowiązuje od 22.11.2026</p>
+    <p class="sub">Grafik OSK – program dla szkół jazdy (grafikosk.pl) · obowiązuje od 19.12.2026</p>
   </div>
 
   <div class="card">
@@ -40,6 +40,7 @@
       <li>grafik: terminy jazd i egzaminów, wolne instruktorów;</li>
       <li>historia zmian (kto i kiedy zmienił wpis) – przechowywana 30 dni, jeśli szkoła ją włączy;</li>
       <li>aplikacja na zegarek Garmin (jeśli instruktor ją włączy): osobisty kod zegarka i data ostatniego połączenia – szczegóły w punkcie 6;</li>
+      <li>powiadomienia (jeśli użytkownik je włączy): identyfikator (token) urządzenia i wybrane ustawienia przypomnień – szczegóły w punkcie 7;</li>
       <li>dane techniczne niezbędne do logowania (sesja zapisana w przeglądarce).</li>
     </ul>
   </div>
@@ -59,6 +60,7 @@
       <li><b>Baza danych:</b> Supabase, serwery w Unii Europejskiej (Frankfurt, Niemcy).</li>
       <li><b>Strona programu:</b> GitHub Pages – serwuje tylko pliki programu, nie przechowuje danych kursantów.</li>
       <li><b>Wiadomości e-mail</b> (np. ustawienie hasła) wysyłane są przez Gmail (Google).</li>
+      <li><b>Powiadomienia</b> dostarczają: w aplikacji „Mój grafik jazd” – Firebase Cloud Messaging (Google), w przeglądarce – usługa powiadomień jej producenta (np. Google, Apple, Mozilla). Przekazywany jest tylko token urządzenia i treść powiadomienia (punkt 7).</li>
       <li>Każda szkoła widzi wyłącznie swoje dane. Instruktor widzi tylko podstawowe dane swoich kursantów (bez PESEL i numeru PKK). Kursant przez osobisty link widzi tylko swoje jazdy i godziny. Zegarek instruktora otrzymuje tylko jego jazdy na dziś i jutro (punkt 6).</li>
       <li>Dane nie są sprzedawane ani udostępniane w celach marketingowych.</li>
     </ul>
@@ -85,11 +87,22 @@
     <p lang="en" class="sub">Grafik OSK Garmin watch app: the watch sends only the instructor's personal code and receives that instructor's lessons for today and tomorrow. Data is stored only on the watch and overwritten on each refresh; the app never changes the schedule. The code can be regenerated or disabled at any time in the program.</p>
   </div>
 
+  <div class="card" id="powiadomienia">
+    <h2>7. Powiadomienia</h2>
+    <p>Aplikacja „Mój grafik jazd” wysyła powiadomienia przez Firebase Cloud Messaging (Google), a program w przeglądarce – przez usługę powiadomień przeglądarki. W tym celu zapisujemy identyfikator (token) urządzenia przypisany do konta instruktora lub do linku kursanta, razem z wybranymi ustawieniami (np. ile minut przed jazdą przypomnieć).</p>
+    <ul>
+      <li>Token służy wyłącznie do wysyłania przypomnień o jazdach i informacji o zmianach w grafiku (u kursanta także odpowiedzi na prośbę o jazdę). Nie jest używany do reklam ani śledzenia.</li>
+      <li>Treść powiadomienia zawiera tylko to, co potrzebne: godzinę jazdy, imię i nazwisko kursanta (u instruktora) albo instruktora (u kursanta) oraz ewentualne uwagi do jazdy.</li>
+      <li>Token jest usuwany: po wylogowaniu z programu lub aplikacji, po wyłączeniu powiadomień, po unieważnieniu linku kursanta przez szkołę, po usunięciu konta, a także automatycznie, gdy urządzenie przez 60 dni nie odbiera powiadomień (np. po odinstalowaniu aplikacji).</li>
+    </ul>
+  </div>
+
   <div class="card">
-    <h2>7. Jak długo przechowujemy dane</h2>
+    <h2>8. Jak długo przechowujemy dane</h2>
     <ul>
       <li>dane szkoły – przez okres korzystania z programu; po zakończeniu współpracy są usuwane na prośbę szkoły (szkoła może wcześniej pobrać kopię);</li>
       <li>usunięte wpisy trafiają do kosza i są usuwane na stałe po 30 dniach;</li>
+      <li>tokeny powiadomień – do wylogowania, wyłączenia powiadomień lub usunięcia konta (punkt 7);</li>
       <li>historia zmian – 30 dni;</li>
       <li>kod zegarka i data ostatniego połączenia – do wyłączenia zegarka przez instruktora albo usunięcia jego konta; jazdy na zegarku – do następnego odświeżenia lub usunięcia aplikacji;</li>
       <li>kopie na Dysku Google – program zostawia 30 ostatnich kopii; szkoła zarządza nimi na swoim Dysku.</li>
@@ -97,18 +110,29 @@
   </div>
 
   <div class="card">
-    <h2>8. Pliki cookies i pamięć przeglądarki</h2>
+    <h2>9. Pliki cookies i pamięć przeglądarki</h2>
     <p>Program nie używa cookies reklamowych ani narzędzi śledzących. W pamięci przeglądarki (localStorage) zapisuje tylko sesję logowania i ustawienia wyglądu (np. zwinięte sekcje, wybrany instruktor).</p>
   </div>
 
   <div class="card">
-    <h2>9. Prawa osób, których dane dotyczą</h2>
+    <h2>10. Prawa osób, których dane dotyczą</h2>
     <p>Przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz sprzeciwu, a także prawo wniesienia skargi do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
     <p>Jeśli jesteś <b>kursantem</b> – w sprawie swoich danych skontaktuj się najpierw ze swoją szkołą jazdy (to ona jest administratorem). Użytkownicy kont i szkoły mogą pisać do dostawcy: <a href="mailto:sleschgsm@wp.pl">sleschgsm@wp.pl</a>.</p>
   </div>
 
+  <div class="card" id="usuniecie-konta">
+    <h2>11. Usunięcie konta i danych</h2>
+    <p>Aby usunąć konto w programie Grafik OSK lub aplikacji „Mój grafik jazd”, napisz na <a href="mailto:sleschgsm@wp.pl?subject=Usuni%C4%99cie%20konta">sleschgsm@wp.pl</a> z adresu e-mail przypisanego do konta, w temacie „Usunięcie konta”.</p>
+    <ul>
+      <li>Konto instruktora lub szkoły usuwamy w ciągu 30 dni. Usuwamy dane logowania, ustawienia i tokeny powiadomień. Dane kursantów i jazd należą do szkoły jazdy i są usuwane na wniosek szkoły.</li>
+      <li>Kursant nie ma konta – o usunięcie swoich danych prosi swoją szkołę jazdy (administratora). Szkoła może też unieważnić link kursanta – przestaje on wtedy działać, a tokeny powiadomień kursanta są od razu usuwane.</li>
+      <li>Kopie w koszu i historia zmian są trwale usuwane po 30 dniach.</li>
+    </ul>
+    <p lang="en" class="sub">Account deletion: email sleschgsm@wp.pl from the address linked to your account with the subject “Usunięcie konta” (Account deletion). Instructor and school accounts are deleted within 30 days, including login data, settings and notification tokens. Student and lesson data belong to the driving school and are deleted at the school's request. Students have no account – they ask their driving school, which can also revoke the student link.</p>
+  </div>
+
   <div class="card">
-    <h2>10. Zmiany polityki</h2>
+    <h2>12. Zmiany polityki</h2>
     <p>O istotnych zmianach tej polityki informujemy w programie (okienko „Co nowego”). Aktualna wersja jest zawsze dostępna pod adresem <a href="https://grafikosk.pl/prywatnosc.html">grafikosk.pl/prywatnosc.html</a>.</p>
   </div>
 </main>
