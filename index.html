@@ -7315,6 +7315,17 @@
       msg('m-kvp', error ? tlumacz(error) : 'Wysłano – powiadomienie przyjdzie w ciągu minuty. Możesz zamknąć stronę i poczekać.', error ? '' : 'ok');
     });
   }
+  // Dla aplikacji Android: przed „Zmień tryb” aplikacja wywołuje window.grafikAppWyloguj()
+  // – usuwa token powiadomień tego telefonu (kursanta albo instruktora) i wylogowuje. Zwraca Promise<true>.
+  window.grafikAppWyloguj = async () => {
+    try {
+      const s = await pushSub();
+      if (s && KURSANT_TOKEN) await sb.rpc('push_k_usun', { p_token: KURSANT_TOKEN, p_endpoint: s.endpoint });
+      else if (s) await sb.rpc('push_usun', { p_endpoint: s.endpoint });
+    } catch (_) {}
+    try { if (!KURSANT_TOKEN) await sb.auth.signOut({ scope: 'local' }); } catch (_) {}
+    return true;
+  };
   async function przelaczPush() {
     if (zgodaPush() === 'denied') {
       if (APKA) { await komunikat(POWIAD_ZABLOK_APKA); try { APKA.ustawieniaPowiadomien(); } catch (_) {} return; }
